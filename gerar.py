@@ -1,0 +1,231 @@
+"""Gera o site estático purptech.com.br a partir de config.json e conteudo/.
+
+Uso:
+    python gerar.py              # rascunho local: lacunas marcadas, aviso e noindex
+    python gerar.py --producao   # publicação: recusa qualquer [PREENCHER] pendente
+
+A saída vai para public/ (apagada e refeita a cada execução).
+"""
+
+import argparse
+import html
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import markdown
+
+RAIZ = Path(__file__).resolve().parent
+LACUNA = re.compile(r"\[PREENCHER[^\]]*\]")
+CAMPOS_TEXTO = ("marca", "razaoSocial", "cnpj", "endereco", "dominio", "email", "descricao")
+AVISO_RASCUNHO = (
+    '<p class="aviso-rascunho">Rascunho para revisão: os trechos marcados '
+    "em amarelo ainda precisam ser preenchidos.</p>\n"
+)
+META_NOINDEX = '<meta name="robots" content="noindex">\n'
+
+
+class ErroGeracao(Exception):
+    """Erro de geração com mensagem 'arquivo:linha: motivo'."""
+
+
+def cnpj_valido(cnpj: str) -> bool:
+    digitos = [int(c) for c in cnpj if c.isdigit()]
+    if len(digitos) != 14 or len(set(digitos)) == 1:
+        return False
+
+    def dv(numeros: list[int]) -> int:
+        pesos = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2][-len(numeros):]
+        resto = sum(n * p for n, p in zip(numeros, pesos)) % 11
+        return 0 if resto < 2 else 11 - resto
+
+    primeiro = dv(digitos[:12])
+    return digitos[12] == primeiro and digitos[13] == dv(digitos[:12] + [primeiro])
+
+
+def linha_de(texto: str, trecho: str) -> int:
+    for i, linha in enumerate(texto.splitlines(), 1):
+        if trecho in linha:
+            return i
+    return 1
+
+
+def carregar_config(raiz: Path) -> tuple[dict, str]:
+    caminho = raiz / "config.json"
+    try:
+        bruto = caminho.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        raise ErroGeracao(f"{caminho}:1: arquivo não encontrado")
+    try:
+        config = json.loads(bruto)
+    except json.JSONDecodeError as e:
+        raise ErroGeracao(f"{caminho}:{e.lineno}: JSON inválido ({e.msg})")
+
+    for chave in CAMPOS_TEXTO:
+        valor = config.get(chave)
+        if not isinstance(valor, str) or not valor.strip():
+            raise ErroGeracao(f"{caminho}:{linha_de(bruto, chave)}: '{chave}' ausente ou vazio")
+    if not LACUNA.search(config["cnpj"]) and not cnpj_valido(config["cnpj"]):
+        raise ErroGeracao(f"{caminho}:{linha_de(bruto, 'cnpj')}: CNPJ '{config['cnpj']}' inválido")
+    email = config["email"]
+    if not LACUNA.search(email) and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        raise ErroGeracao(f"{caminho}:{linha_de(bruto, 'email')}: e-mail '{email}' inválido")
+
+    produtos = config.get("produtos")
+    if not isinstance(produtos, list) or not produtos:
+        raise ErroGeracao(f"{caminho}:{linha_de(bruto, 'produtos')}: 'produtos' precisa ter ao menos um item")
+    for p in produtos:
+        for chave in ("nome", "descricao"):
+            if not isinstance(p.get(chave), str) or not p[chave].strip():
+                raise ErroGeracao(f"{caminho}:{linha_de(bruto, 'produtos')}: produto sem '{chave}'")
+        url = p.get("url", "")
+        if url and not url.startswith("https://"):
+            raise ErroGeracao(f"{caminho}:{linha_de(bruto, url)}: url do produto precisa começar com https://")
+    return config, bruto
+
+
+def ler_privacidade(raiz: Path) -> str:
+    caminho = raiz / "conteudo" / "privacidade.md"
+    try:
+        texto = caminho.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        raise ErroGeracao(f"{caminho}:1: documento não encontrado")
+    for i, linha in enumerate(texto.splitlines(), 1):
+        if re.search(r"<\s*(script|style|iframe)", linha, re.I):
+            raise ErroGeracao(f"{caminho}:{i}: HTML embutido não é permitido")
+    return texto
+
+
+def lacunas_pendentes(raiz: Path, bruto_config: str, privacidade: str) -> list[str]:
+    erros = []
+    for nome, texto in (("config.json", bruto_config), ("conteudo/privacidade.md", privacidade)):
+        for i, linha in enumerate(texto.splitlines(), 1):
+            for m in LACUNA.finditer(linha):
+                erros.append(f"{raiz / nome}:{i}: lacuna pendente {m.group(0)}")
+    return erros
+
+
+def texto_html(valor: str) -> str:
+    """Escapa o texto e destaca as lacunas [PREENCHER ...]."""
+    return LACUNA.sub(lambda m: f'<span class="lacuna">{m.group(0)}</span>', html.escape(valor))
+
+
+def corpo_inicio(config: dict) -> str:
+    itens = []
+    for p in config["produtos"]:
+        link = ""
+        if p.get("url"):
+            link = f'<p><a href="{html.escape(p["url"], quote=True)}">Conhecer o {html.escape(p["nome"])}</a></p>'
+        situacao = f'<span class="etiqueta">{texto_html(p["situacao"])}</span>' if p.get("situacao") else ""
+        itens.append(
+            f'<li class="produto"><h3>{texto_html(p["nome"])}</h3>'
+            f'<p>{texto_html(p["descricao"])}</p>{link}{situacao}</li>'
+        )
+    email = html.escape(config["email"], quote=True)
+    return (
+        '<section class="abertura">\n'
+        f"<h1>{texto_html(config['marca'])}</h1>\n"
+        f'<p class="subtitulo">{texto_html(config["descricao"])}</p>\n'
+        "</section>\n"
+        '<h2 id="produtos">Produtos</h2>\n'
+        f'<ul class="produtos">\n' + "\n".join(itens) + "\n</ul>\n"
+        '<h2 id="contato">Contato</h2>\n'
+        '<div class="contato">\n'
+        f'<p>E-mail: <a href="mailto:{email}">{texto_html(config["email"])}</a></p>\n'
+        f"<p>{texto_html(config['razaoSocial'])} &middot; CNPJ {texto_html(config['cnpj'])}</p>\n"
+        f"<p>{texto_html(config['endereco'])}</p>\n"
+        "</div>\n"
+    )
+
+
+def corpo_privacidade(config: dict, texto: str) -> str:
+    trocas = {
+        "RAZAO_SOCIAL": config["razaoSocial"],
+        "CNPJ": config["cnpj"],
+        "ENDERECO": config["endereco"],
+        "EMAIL": config["email"],
+        "DOMINIO": config["dominio"],
+    }
+    # Escapa os valores do config para o Markdown não interpretá-los como HTML.
+    texto = re.sub(r"\{\{(\w+)\}\}", lambda m: html.escape(trocas.get(m.group(1), m.group(0))), texto)
+    corpo = markdown.markdown(texto)
+    corpo = LACUNA.sub(lambda m: f'<span class="lacuna">{m.group(0)}</span>', corpo)
+    return f'<article class="texto-legal">\n{corpo}\n</article>\n'
+
+
+def montar(modelo: str, config: dict, titulo: str, corpo: str, rascunho: bool) -> str:
+    valores = {
+        "TITULO": html.escape(titulo),
+        "DESCRICAO": html.escape(LACUNA.sub("", config["descricao"]).strip(), quote=True),
+        "EXTRA_HEAD": META_NOINDEX if rascunho else "",
+        "MARCA": texto_html(config["marca"]),
+        "AVISO": AVISO_RASCUNHO if rascunho else "",
+        "CORPO": corpo,
+        "RAZAO_SOCIAL": texto_html(config["razaoSocial"]),
+        "CNPJ": texto_html(config["cnpj"]),
+        "ENDERECO": texto_html(config["endereco"]),
+        "EMAIL": html.escape(config["email"], quote=True),
+    }
+    # Uma passada só: o texto de um campo nunca é lido como outro {{CAMPO}}.
+    return re.sub(r"\{\{(\w+)\}\}", lambda m: valores[m.group(1)], modelo)
+
+
+def validar_html(nome: str, conteudo: str) -> None:
+    """A CSP do site (modelos/staticwebapp.config.json) bloqueia script e estilo embutidos."""
+    if re.search(r"<script|<style|\sstyle=|\son\w+=", conteudo, re.I):
+        raise ErroGeracao(f"{nome}:1: script ou estilo embutido (a CSP bloqueia)")
+
+
+def gerar(raiz: Path, producao: bool) -> Path:
+    config, bruto = carregar_config(raiz)
+    privacidade = ler_privacidade(raiz)
+    pendentes = lacunas_pendentes(raiz, bruto, privacidade)
+    if producao and pendentes:
+        raise ErroGeracao("\n".join(pendentes))
+    rascunho = bool(pendentes)
+
+    modelos = raiz / "modelos"
+    modelo = (modelos / "pagina.html").read_text(encoding="utf-8")
+    marca = config["marca"]
+    paginas = {
+        "index.html": (f"{marca}: {LACUNA.sub('', config['descricao']).strip()}", corpo_inicio(config)),
+        "privacidade/index.html": (f"Política de Privacidade | {marca}", corpo_privacidade(config, privacidade)),
+        "404.html": (
+            f"Página não encontrada | {marca}",
+            '<h1>Página não encontrada</h1>\n<p>Este endereço não existe. <a href="/">Voltar ao início</a>.</p>\n',
+        ),
+    }
+
+    saida = raiz / "public"
+    if saida.exists():
+        shutil.rmtree(saida)
+    (saida / "assets").mkdir(parents=True)
+    for nome, (titulo, corpo) in paginas.items():
+        conteudo = montar(modelo, config, titulo, corpo, rascunho)
+        validar_html(nome, conteudo)
+        destino = saida / nome
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_text(conteudo, encoding="utf-8")
+    shutil.copy(modelos / "estilo.css", saida / "assets" / "estilo.css")
+    shutil.copy(modelos / "logo.svg", saida / "assets" / "logo.svg")
+    shutil.copy(modelos / "staticwebapp.config.json", saida / "staticwebapp.config.json")
+    return saida
+
+
+def main(argv: list[str] | None = None, raiz: Path = RAIZ) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--producao", action="store_true", help="recusa lacunas [PREENCHER] pendentes")
+    args = parser.parse_args(argv)
+    try:
+        saida = gerar(raiz, args.producao)
+    except ErroGeracao as e:
+        print(e, file=sys.stderr)
+        return 1
+    print(f"Site gerado em {saida}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

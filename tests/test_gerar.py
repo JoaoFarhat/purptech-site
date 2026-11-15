@@ -1,0 +1,115 @@
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ))
+
+import gerar  # noqa: E402
+
+
+@pytest.fixture
+def copia(tmp_path):
+    """Cópia do site numa pasta temporária, para os testes poderem mexer nos arquivos."""
+    for nome in ("config.json", "conteudo", "modelos"):
+        origem = RAIZ / nome
+        if origem.is_dir():
+            shutil.copytree(origem, tmp_path / nome)
+        else:
+            shutil.copy(origem, tmp_path / nome)
+    return tmp_path
+
+
+def editar_config(raiz, **mudancas):
+    caminho = raiz / "config.json"
+    config = json.loads(caminho.read_text(encoding="utf-8"))
+    config.update(mudancas)
+    caminho.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def sem_lacunas(raiz):
+    editar_config(raiz, endereco="Rua Exemplo, 1, São Paulo, SP")
+    md = raiz / "conteudo" / "privacidade.md"
+    md.write_text(gerar.LACUNA.sub("texto final", md.read_text(encoding="utf-8")), encoding="utf-8")
+
+
+def test_cnpj_valido():
+    assert gerar.cnpj_valido("69.904.033/0001-62")
+    assert not gerar.cnpj_valido("69.904.033/0001-63")
+    assert not gerar.cnpj_valido("11.111.111/1111-11")
+    assert not gerar.cnpj_valido("123")
+
+
+def test_rascunho_gera_todas_as_paginas_com_aviso_e_noindex(copia):
+    assert gerar.main([], raiz=copia) == 0
+    saida = copia / "public"
+    for nome in ("index.html", "privacidade/index.html", "404.html", "assets/estilo.css",
+                 "assets/logo.svg", "staticwebapp.config.json"):
+        assert (saida / nome).is_file(), nome
+    inicio = (saida / "index.html").read_text(encoding="utf-8")
+    assert 'name="robots" content="noindex"' in inicio
+    assert "aviso-rascunho" in inicio
+    assert '<span class="lacuna">[PREENCHER' in inicio
+
+
+def test_inicio_mostra_empresa_produtos_e_contato(copia):
+    gerar.main([], raiz=copia)
+    inicio = (copia / "public" / "index.html").read_text(encoding="utf-8")
+    for trecho in ("PURPTECH INOVA SIMPLES (I.S.)", "69.904.033/0001-62", "SoftSpend", "Safeel",
+                   'href="mailto:contato@purptech.com.br"', 'href="/privacidade"'):
+        assert trecho in inicio, trecho
+
+
+def test_privacidade_troca_os_campos_do_config(copia):
+    gerar.main([], raiz=copia)
+    texto = (copia / "public" / "privacidade" / "index.html").read_text(encoding="utf-8")
+    assert "{{" not in texto
+    assert "PURPTECH INOVA SIMPLES (I.S.), CNPJ 69.904.033/0001-62" in texto
+
+
+def test_producao_recusa_lacunas_e_lista_todas(copia, capsys):
+    assert gerar.main(["--producao"], raiz=copia) == 1
+    erro = capsys.readouterr().err
+    assert "config.json" in erro and "privacidade.md" in erro
+    assert erro.count("lacuna pendente") >= 4
+    assert not (copia / "public").exists()
+
+
+def test_producao_sem_lacunas_publica_sem_aviso(copia):
+    sem_lacunas(copia)
+    assert gerar.main(["--producao"], raiz=copia) == 0
+    inicio = (copia / "public" / "index.html").read_text(encoding="utf-8")
+    assert "noindex" not in inicio
+    assert "aviso-rascunho" not in inicio
+    assert "PREENCHER" not in inicio
+
+
+def test_cnpj_invalido_para_a_geracao(copia, capsys):
+    editar_config(copia, cnpj="69.904.033/0001-00")
+    assert gerar.main([], raiz=copia) == 1
+    assert "CNPJ" in capsys.readouterr().err
+
+
+def test_texto_do_config_e_escapado(copia):
+    editar_config(copia, descricao='<script>alert(1)</script> & "aspas"')
+    assert gerar.main([], raiz=copia) == 0
+    inicio = (copia / "public" / "index.html").read_text(encoding="utf-8")
+    assert "<script" not in inicio
+    assert "&lt;script&gt;" in inicio
+
+
+def test_url_de_produto_precisa_ser_https(copia, capsys):
+    config = json.loads((copia / "config.json").read_text(encoding="utf-8"))
+    config["produtos"][0]["url"] = "javascript:alert(1)"
+    (copia / "config.json").write_text(json.dumps(config), encoding="utf-8")
+    assert gerar.main([], raiz=copia) == 1
+    assert "https://" in capsys.readouterr().err
+
+
+def test_saida_nao_tem_script_nem_estilo_embutido(copia):
+    gerar.main([], raiz=copia)
+    for pagina in (copia / "public").rglob("*.html"):
+        gerar.validar_html(pagina.name, pagina.read_text(encoding="utf-8"))

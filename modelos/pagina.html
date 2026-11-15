@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITULO}}</title>
+<meta name="description" content="{{DESCRICAO}}">
+{{EXTRA_HEAD}}<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/estilo.css">
+</head>
+<body>
+<header class="topo">
+<a class="marca" href="/"><img src="/assets/logo.svg" alt="" width="36" height="36"><span>{{MARCA}}</span></a>
+<nav><a href="/#produtos">Produtos</a><a href="/#contato">Contato</a></nav>
+</header>
+<main class="conteudo">
+{{AVISO}}{{CORPO}}
+</main>
+<footer class="rodape">
+<p><strong>{{RAZAO_SOCIAL}}</strong> &middot; CNPJ {{CNPJ}}</p>
+<p>{{ENDERECO}}</p>
+<p><a href="mailto:{{EMAIL}}">{{EMAIL}}</a> &middot; <a href="/privacidade">Política de Privacidade</a></p>
+</footer>
+</body>
+</html>

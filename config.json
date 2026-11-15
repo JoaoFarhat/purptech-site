@@ -1,0 +1,23 @@
+{
+  "marca": "PurpTech",
+  "razaoSocial": "PURPTECH INOVA SIMPLES (I.S.)",
+  "cnpj": "69.904.033/0001-62",
+  "endereco": "[PREENCHER: endereço da sede, igual ao do CNPJ]",
+  "dominio": "purptech.com.br",
+  "email": "contato@purptech.com.br",
+  "descricao": "Desenvolvemos aplicativos para iPhone e iPad.",
+  "produtos": [
+    {
+      "nome": "SoftSpend",
+      "descricao": "Controle de gastos para quem viaja a trabalho com diária: mostra quanto ainda dá para gastar hoje e guarda os comprovantes até a prestação de contas.",
+      "situacao": "Em breve na App Store",
+      "url": ""
+    },
+    {
+      "nome": "Safeel",
+      "descricao": "A conversa oficial e protegida entre profissionais e seus clientes: o profissional convida cada cliente por um link e conversa com todos numa lista só.",
+      "situacao": "Em breve na App Store",
+      "url": ""
+    }
+  ]
+}

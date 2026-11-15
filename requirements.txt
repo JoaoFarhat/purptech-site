@@ -1,0 +1,2 @@
+markdown==3.11.3
+pytest==9.2.0

@@ -172,3 +172,14 @@ def test_ilustracao_de_produto_precisa_existir(copia, capsys):
     (copia / "config.json").write_text(json.dumps(config), encoding="utf-8")
     assert gerar.main([], raiz=copia) == 1
     assert "modelos/ilustracoes/" in capsys.readouterr().err
+
+
+def test_movimento_respeita_quem_pede_menos_movimento():
+    css = (RAIZ / "modelos" / "estilo.css").read_text(encoding="utf-8")
+    assert "@media (prefers-reduced-motion: reduce)" in css
+    # Tudo que desloca, gira ou repete fica dentro de "no-preference".
+    fora = css.split("@media (prefers-reduced-motion: reduce)")
+    for trecho in fora[1:]:
+        bloco = trecho.split("\n}\n", 1)[0]
+        for proibido in ("revela", "flutua", "pulsa", "brilho", "celular-sobe", "translate:", "rotate:"):
+            assert proibido not in bloco, proibido

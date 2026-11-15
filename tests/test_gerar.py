@@ -31,7 +31,6 @@ def editar_config(raiz, **mudancas):
 
 
 def sem_lacunas(raiz):
-    editar_config(raiz, endereco="Rua Exemplo, 1, São Paulo, SP")
     md = raiz / "conteudo" / "privacidade.md"
     md.write_text(gerar.LACUNA.sub("texto final", md.read_text(encoding="utf-8")), encoding="utf-8")
 
@@ -53,7 +52,8 @@ def test_rascunho_gera_todas_as_paginas_com_aviso_e_noindex(copia):
     inicio = (saida / "index.html").read_text(encoding="utf-8")
     assert 'name="robots" content="noindex"' in inicio
     assert "aviso-rascunho" in inicio
-    assert '<span class="lacuna">[PREENCHER' in inicio
+    privacidade = (saida / "privacidade" / "index.html").read_text(encoding="utf-8")
+    assert '<span class="lacuna">[PREENCHER' in privacidade
 
 
 def test_inicio_mostra_empresa_produtos_e_contato(copia):
@@ -74,8 +74,8 @@ def test_privacidade_troca_os_campos_do_config(copia):
 def test_producao_recusa_lacunas_e_lista_todas(copia, capsys):
     assert gerar.main(["--producao"], raiz=copia) == 1
     erro = capsys.readouterr().err
-    assert "config.json" in erro and "privacidade.md" in erro
-    assert erro.count("lacuna pendente") >= 4
+    assert "privacidade.md" in erro
+    assert erro.count("lacuna pendente") >= 2
     assert not (copia / "public").exists()
 
 
@@ -145,3 +145,11 @@ def test_link_para_pular_o_menu(copia):
     inicio = (copia / "public" / "index.html").read_text(encoding="utf-8")
     assert '<a class="pular" href="#conteudo">' in inicio
     assert 'id="conteudo"' in inicio
+
+
+def test_politica_mostra_encarregado_e_email_de_privacidade(copia):
+    gerar.main([], raiz=copia)
+    texto = (copia / "public" / "privacidade" / "index.html").read_text(encoding="utf-8")
+    assert "O encarregado pelo tratamento de dados pessoais é João Victor Farhat Calejon" in texto
+    assert "privacidade@purptech.com.br" in texto
+    assert "com sede em São Paulo/SP" in texto

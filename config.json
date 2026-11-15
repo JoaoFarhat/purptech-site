@@ -2,9 +2,11 @@
   "marca": "PurpTech",
   "razaoSocial": "PURPTECH INOVA SIMPLES (I.S.)",
   "cnpj": "69.904.033/0001-62",
-  "endereco": "[PREENCHER: endereço da sede, igual ao do CNPJ]",
+  "endereco": "São Paulo/SP",
   "dominio": "purptech.com.br",
   "email": "contato@purptech.com.br",
+  "emailPrivacidade": "privacidade@purptech.com.br",
+  "encarregado": "João Victor Farhat Calejon",
   "descricao": "Desenvolvemos aplicativos para iPhone e iPad.",
   "produtos": [
     {

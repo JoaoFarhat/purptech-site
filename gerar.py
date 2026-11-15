@@ -19,7 +19,10 @@ import markdown
 
 RAIZ = Path(__file__).resolve().parent
 LACUNA = re.compile(r"\[PREENCHER[^\]]*\]")
-CAMPOS_TEXTO = ("marca", "razaoSocial", "cnpj", "endereco", "dominio", "email", "descricao")
+CAMPOS_TEXTO = (
+    "marca", "razaoSocial", "cnpj", "endereco", "dominio", "email", "emailPrivacidade",
+    "encarregado", "descricao",
+)
 AVISO_RASCUNHO = (
     '<p class="aviso-rascunho">Rascunho para revisão: os trechos marcados '
     "em amarelo ainda precisam ser preenchidos.</p>\n"
@@ -69,9 +72,10 @@ def carregar_config(raiz: Path) -> tuple[dict, str]:
             raise ErroGeracao(f"{caminho}:{linha_de(bruto, chave)}: '{chave}' ausente ou vazio")
     if not LACUNA.search(config["cnpj"]) and not cnpj_valido(config["cnpj"]):
         raise ErroGeracao(f"{caminho}:{linha_de(bruto, 'cnpj')}: CNPJ '{config['cnpj']}' inválido")
-    email = config["email"]
-    if not LACUNA.search(email) and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
-        raise ErroGeracao(f"{caminho}:{linha_de(bruto, 'email')}: e-mail '{email}' inválido")
+    for chave in ("email", "emailPrivacidade"):
+        email = config[chave]
+        if not LACUNA.search(email) and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            raise ErroGeracao(f"{caminho}:{linha_de(bruto, chave)}: e-mail '{email}' inválido")
 
     produtos = config.get("produtos")
     if not isinstance(produtos, list) or not produtos:
@@ -159,7 +163,7 @@ def corpo_inicio(config: dict) -> str:
         '<dl class="ficha">\n'
         f"<dt>Razão social</dt><dd>{texto_html(config['razaoSocial'])}</dd>\n"
         f"<dt>CNPJ</dt><dd>{texto_html(config['cnpj'])}</dd>\n"
-        f"<dt>Endereço</dt><dd>{texto_html(config['endereco'])}</dd>\n"
+        f"<dt>Sede</dt><dd>{texto_html(config['endereco'])}</dd>\n"
         f'<dt>Contato</dt><dd><a href="mailto:{email}">{texto_html(config["email"])}</a></dd>\n'
         "</dl>\n"
         "</section>\n"
@@ -172,6 +176,8 @@ def corpo_privacidade(config: dict, texto: str) -> str:
         "CNPJ": config["cnpj"],
         "ENDERECO": config["endereco"],
         "EMAIL": config["email"],
+        "EMAIL_PRIVACIDADE": config["emailPrivacidade"],
+        "ENCARREGADO": config["encarregado"],
         "DOMINIO": config["dominio"],
     }
     # Escapa os valores do config para o Markdown não interpretá-los como HTML.

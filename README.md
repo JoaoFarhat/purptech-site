@@ -19,9 +19,9 @@ Para ver no navegador: `python -m http.server 8000 --directory public` e abrir h
 
 | O quê | Onde |
 | --- | --- |
-| Razão social, CNPJ, endereço, e-mail, descrição | `config.json` |
+| Razão social, CNPJ, cidade da sede, e-mails, encarregado de dados, descrição | `config.json` |
 | Produtos (nome, descrição, situação, link, ícone) | `config.json`, lista `produtos`; os ícones (PNG 240 × 240) ficam em `modelos/apps/` |
-| Política de Privacidade | `conteudo/privacidade.md` (`{{RAZAO_SOCIAL}}`, `{{CNPJ}}`, `{{ENDERECO}}`, `{{EMAIL}}`, `{{DOMINIO}}` vêm do `config.json`) |
+| Política de Privacidade | `conteudo/privacidade.md` (`{{RAZAO_SOCIAL}}`, `{{CNPJ}}`, `{{ENDERECO}}`, `{{EMAIL}}`, `{{EMAIL_PRIVACIDADE}}`, `{{ENCARREGADO}}`, `{{DOMINIO}}` vêm do `config.json`) |
 | Cores e layout | `modelos/estilo.css`, `modelos/pagina.html` |
 | Fonte (Bricolage Grotesque, licença OFL) | `modelos/fontes/` |
 

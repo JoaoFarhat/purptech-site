@@ -6,7 +6,7 @@ Esta política explica como a {{RAZAO_SOCIAL}} trata dados pessoais neste site (
 
 ## Quem cuida dos seus dados
 
-{{RAZAO_SOCIAL}}, CNPJ {{CNPJ}}, {{ENDERECO}}. Contato: {{EMAIL}}.
+{{RAZAO_SOCIAL}}, CNPJ {{CNPJ}}, com sede em {{ENDERECO}}. Para assuntos de privacidade: {{EMAIL_PRIVACIDADE}}.
 
 ## O que este site coleta
 
@@ -27,11 +27,11 @@ Cada aplicativo tem a própria política de privacidade, que vale para os dados 
 
 ## Seus direitos
 
-Você pode pedir, a qualquer momento, para confirmar se tratamos seus dados, ver, corrigir ou apagar esses dados, e saber com quem eles foram compartilhados. Escreva para {{EMAIL}}. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
+Você pode pedir, a qualquer momento, para confirmar se tratamos seus dados, ver, corrigir ou apagar esses dados, e saber com quem eles foram compartilhados. Escreva para {{EMAIL_PRIVACIDADE}}. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
 
 ## Encarregado
 
-[PREENCHER: nome do encarregado pelo tratamento de dados, ou confirmar que o canal é o e-mail acima]
+O encarregado pelo tratamento de dados pessoais é {{ENCARREGADO}}, pelo e-mail {{EMAIL_PRIVACIDADE}}.
 
 ## Mudanças nesta política
 

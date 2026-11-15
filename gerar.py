@@ -90,6 +90,19 @@ def carregar_config(raiz: Path) -> tuple[dict, str]:
         icone = p.get("icone", "")
         if icone and (not re.fullmatch(r"[a-z0-9-]+\.png", icone) or not (raiz / "modelos" / "apps" / icone).is_file()):
             raise ErroGeracao(f"{caminho}:{linha_de(bruto, icone)}: ícone '{icone}' não está em modelos/apps/")
+        ilustracao = p.get("ilustracao", "")
+        if ilustracao and (
+            not re.fullmatch(r"[a-z0-9-]+\.html", ilustracao)
+            or not (raiz / "modelos" / "ilustracoes" / ilustracao).is_file()
+        ):
+            raise ErroGeracao(
+                f"{caminho}:{linha_de(bruto, ilustracao)}: ilustração '{ilustracao}' não está em modelos/ilustracoes/"
+            )
+        if p.get("tema") and not re.fullmatch(r"[a-z0-9-]+", p["tema"]):
+            raise ErroGeracao(f"{caminho}:{linha_de(bruto, p['tema'])}: 'tema' só aceita letras minúsculas, números e hífen")
+        destaques = p.get("destaques", [])
+        if not isinstance(destaques, list) or not all(isinstance(d, str) and d.strip() for d in destaques):
+            raise ErroGeracao(f"{caminho}:{linha_de(bruto, 'destaques')}: 'destaques' precisa ser uma lista de textos")
     return config, bruto
 
 
@@ -123,12 +136,30 @@ def juntar_nomes(nomes: list[str]) -> str:
     return nomes[0] if len(nomes) == 1 else ", ".join(nomes[:-1]) + " e " + nomes[-1]
 
 
+def ancora(produto: dict) -> str:
+    return produto.get("tema") or re.sub(r"[^a-z0-9]+", "-", produto["nome"].lower()).strip("-")
+
+
+def icone_img(produto: dict, lado: int, alt: str = "") -> str:
+    if not produto.get("icone"):
+        return ""
+    return (
+        f'<img src="/assets/apps/{produto["icone"]}" alt="{html.escape(alt, quote=True)}" '
+        f'width="{lado}" height="{lado}">'
+    )
+
+
 def abertura_inicio(config: dict) -> str:
     nomes = juntar_nomes([f"do {texto_html(p['nome'])}" for p in config["produtos"]])
+    atalhos = "".join(
+        f'<a class="atalho" href="#{ancora(p)}">{icone_img(p, 36)}<span>{texto_html(p["nome"])}</span></a>'
+        for p in config["produtos"]
+    )
     return (
         '<section class="abertura">\n'
         f"<h1>{texto_html(config['descricao'])}</h1>\n"
         f"<p>A {texto_html(config['marca'])} é a empresa por trás {nomes}.</p>\n"
+        f'<nav class="atalhos" aria-label="Nossos aplicativos">{atalhos}</nav>\n'
         "</section>\n"
         '<img class="logo-gigante" src="/assets/logo.svg" alt="" width="640" height="640">\n'
     )
@@ -138,27 +169,56 @@ def abertura_interna(titulo: str) -> str:
     return f'<section class="abertura interna">\n<h1>{html.escape(titulo)}</h1>\n</section>\n'
 
 
-def corpo_inicio(config: dict) -> str:
-    itens = []
-    for p in config["produtos"]:
-        icone = ""
-        if p.get("icone"):
-            icone = f'<img src="/assets/apps/{p["icone"]}" alt="Ícone do {html.escape(p["nome"], quote=True)}" width="104" height="104">'
-        link = ""
-        if p.get("url"):
-            link = f'<p><a href="{html.escape(p["url"], quote=True)}">Conhecer o {html.escape(p["nome"])}</a></p>'
-        situacao = f'<p class="situacao">{texto_html(p["situacao"])}</p>' if p.get("situacao") else ""
-        itens.append(
-            f'<li class="produto">{icone}<h3>{texto_html(p["nome"])}</h3>'
-            f'<p>{texto_html(p["descricao"])}</p>{situacao}{link}</li>'
+def capitulo_produto(raiz: Path, p: dict) -> str:
+    """Um app = um capítulo de largura total, com a cor do próprio app."""
+    nome = texto_html(p["nome"])
+    subtitulo = f'<p class="app-subtitulo">{texto_html(p["subtitulo"])}</p>' if p.get("subtitulo") else ""
+    destaques = ""
+    if p.get("destaques"):
+        destaques = '<ul class="app-destaques">' + "".join(f"<li>{texto_html(d)}</li>" for d in p["destaques"]) + "</ul>"
+    situacao = f'<p class="app-situacao">{texto_html(p["situacao"])}</p>' if p.get("situacao") else ""
+    link = ""
+    if p.get("url"):
+        link = f'<a class="botao" href="{html.escape(p["url"], quote=True)}">Conhecer o {nome}</a>'
+    ilustracao = ""
+    if p.get("ilustracao"):
+        tela = (raiz / "modelos" / "ilustracoes" / p["ilustracao"]).read_text(encoding="utf-8")
+        ilustracao = (
+            f'<figure class="app-ilustracao">{tela}'
+            f"<figcaption>Ilustração da ideia do {nome}, não é uma captura do app.</figcaption></figure>"
         )
-    email = html.escape(config["email"], quote=True)
+    tema = html.escape(ancora(p), quote=True)
     return (
-        '<section class="secao" id="produtos" aria-labelledby="titulo-produtos">\n'
-        '<h2 id="titulo-produtos">Produtos</h2>\n'
-        '<ul class="produtos">\n' + "\n".join(itens) + "\n</ul>\n"
+        f'<section class="app app-{tema}" id="{tema}" aria-labelledby="titulo-{tema}">\n'
+        '<div class="envoltorio app-grade">\n'
+        '<div class="app-texto">\n'
+        f'<div class="app-marca">{icone_img(p, 72)}<div><h3 id="titulo-{tema}">{nome}</h3>{subtitulo}</div></div>\n'
+        f'<p class="app-chamada">{texto_html(p["descricao"])}</p>\n'
+        f"{destaques}\n"
+        f'<div class="app-rodape">{situacao}{link}</div>\n'
+        "</div>\n"
+        f"{ilustracao}\n"
+        "</div>\n"
         "</section>\n"
-        '<section class="secao" id="empresa" aria-labelledby="titulo-empresa">\n'
+    )
+
+
+def corpo_inicio(raiz: Path, config: dict) -> str:
+    email = html.escape(config["email"], quote=True)
+    capitulos = "".join(capitulo_produto(raiz, p) for p in config["produtos"])
+    return (
+        '<section id="produtos" aria-labelledby="titulo-produtos">\n'
+        '<div class="envoltorio"><h2 id="titulo-produtos" class="titulo-secao">Nossos aplicativos</h2></div>\n'
+        f"{capitulos}"
+        "</section>\n"
+        '<div class="envoltorio secao-empresa">\n'
+        '<section class="contato" id="contato" aria-labelledby="titulo-contato">\n'
+        '<h2 id="titulo-contato">Fale com a gente</h2>\n'
+        f'<p>Para falar com a {texto_html(config["marca"])}, escreva para '
+        f'<a href="mailto:{email}">{texto_html(config["email"])}</a>.</p>\n'
+        f'<a class="botao botao-roxo" href="mailto:{email}">Enviar e-mail</a>\n'
+        "</section>\n"
+        '<section class="empresa" id="empresa" aria-labelledby="titulo-empresa">\n'
         '<h2 id="titulo-empresa">A empresa</h2>\n'
         '<dl class="ficha">\n'
         f"<dt>Razão social</dt><dd>{texto_html(config['razaoSocial'])}</dd>\n"
@@ -167,6 +227,7 @@ def corpo_inicio(config: dict) -> str:
         f'<dt>Contato</dt><dd><a href="mailto:{email}">{texto_html(config["email"])}</a></dd>\n'
         "</dl>\n"
         "</section>\n"
+        "</div>\n"
     )
 
 
@@ -216,6 +277,7 @@ def montar(modelo: str, config: dict, pagina: dict, rascunho: bool) -> str:
         "MARCA": texto_html(config["marca"]),
         "AVISO": AVISO_RASCUNHO if rascunho else "",
         "CORPO": pagina["corpo"],
+        "CLASSE": pagina.get("classe", "interna"),
         "RAZAO_SOCIAL": texto_html(config["razaoSocial"]),
         "CNPJ": texto_html(config["cnpj"]),
         "ENDERECO": texto_html(config["endereco"]),
@@ -248,7 +310,8 @@ def gerar(raiz: Path, producao: bool) -> Path:
             "titulo": f"{marca}: {LACUNA.sub('', config['descricao']).strip()}",
             "descricao": config["descricao"],
             "abertura": abertura_inicio(config),
-            "corpo": corpo_inicio(config),
+            "classe": "inicio",
+            "corpo": corpo_inicio(raiz, config),
         },
         "privacidade/index.html": {
             "rota": "/privacidade",

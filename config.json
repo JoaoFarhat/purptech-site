@@ -11,17 +11,33 @@
   "produtos": [
     {
       "nome": "SoftSpend",
-      "descricao": "Controle de gastos para quem viaja a trabalho com diária: mostra quanto ainda dá para gastar hoje e guarda os comprovantes até a prestação de contas.",
+      "tema": "softspend",
+      "subtitulo": "Controle a diária da viagem",
+      "descricao": "Fotografe a nota, veja quanto ainda pode gastar hoje e leve a prestação de contas pronta.",
+      "destaques": [
+        "A leitura por IA do comprovante preenche valor, local, data e categoria. Você confere antes de salvar.",
+        "Importe a fatura do cartão e veja quais compras já estão lançadas e quais faltam.",
+        "Funciona sem internet: lance no avião e o app sincroniza quando a conexão volta."
+      ],
       "situacao": "Em breve na App Store",
       "url": "",
-      "icone": "softspend.png"
+      "icone": "softspend.png",
+      "ilustracao": "softspend.html"
     },
     {
       "nome": "Safeel",
-      "descricao": "A conversa oficial e protegida entre profissionais e seus clientes: o profissional convida cada cliente por um link e conversa com todos numa lista só.",
+      "tema": "safeel",
+      "subtitulo": "Conversa segura com clientes",
+      "descricao": "Fale com seus clientes por um canal só seu, sem misturar com o WhatsApp pessoal.",
+      "destaques": [
+        "Convide cada cliente por um link ou código e converse com todos numa lista única, com busca.",
+        "Avisos de novas mensagens no iPhone e no iPad, e o app protegido com Face ID.",
+        "O cliente entra pelo convite do profissional e nunca paga nada."
+      ],
       "situacao": "Em breve na App Store",
       "url": "",
-      "icone": "safeel.png"
+      "icone": "safeel.png",
+      "ilustracao": "safeel.html"
     }
   ]
 }

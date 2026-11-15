@@ -153,3 +153,22 @@ def test_politica_mostra_encarregado_e_email_de_privacidade(copia):
     assert "O encarregado pelo tratamento de dados pessoais é João Victor Farhat Calejon" in texto
     assert "privacidade@purptech.com.br" in texto
     assert "com sede em São Paulo/SP" in texto
+
+
+def test_cada_app_tem_capitulo_com_destaques_e_ilustracao(copia):
+    gerar.main([], raiz=copia)
+    inicio = (copia / "public" / "index.html").read_text(encoding="utf-8")
+    for tema in ("softspend", "safeel"):
+        assert f'<section class="app app-{tema}" id="{tema}"' in inicio
+        assert f'<a class="atalho" href="#{tema}">' in inicio
+    assert inicio.count('<ul class="app-destaques">') == 2
+    assert inicio.count('<div class="celular" aria-hidden="true">') == 2
+    assert "não é uma captura do app" in inicio
+
+
+def test_ilustracao_de_produto_precisa_existir(copia, capsys):
+    config = json.loads((copia / "config.json").read_text(encoding="utf-8"))
+    config["produtos"][1]["ilustracao"] = "../pagina.html"
+    (copia / "config.json").write_text(json.dumps(config), encoding="utf-8")
+    assert gerar.main([], raiz=copia) == 1
+    assert "modelos/ilustracoes/" in capsys.readouterr().err

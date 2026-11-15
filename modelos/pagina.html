@@ -5,21 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{TITULO}}</title>
 <meta name="description" content="{{DESCRICAO}}">
+<meta name="theme-color" content="#1b0b3b">
 {{EXTRA_HEAD}}<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/estilo.css">
 </head>
 <body>
+<div class="faixa">
 <header class="topo">
-<a class="marca" href="/"><img src="/assets/logo.svg" alt="" width="36" height="36"><span>{{MARCA}}</span></a>
-<nav><a href="/#produtos">Produtos</a><a href="/#contato">Contato</a></nav>
+<a class="marca" href="/"><img src="/assets/logo.svg" alt="" width="34" height="34"><span>{{MARCA}}</span></a>
+<nav aria-label="Seções"><a href="/#produtos">Produtos</a><a href="/#empresa">Empresa</a></nav>
 </header>
+{{ABERTURA}}
+</div>
 <main class="conteudo">
 {{AVISO}}{{CORPO}}
 </main>
 <footer class="rodape">
-<p><strong>{{RAZAO_SOCIAL}}</strong> &middot; CNPJ {{CNPJ}}</p>
+<p><strong>{{RAZAO_SOCIAL}}</strong>, CNPJ {{CNPJ}}</p>
 <p>{{ENDERECO}}</p>
-<p><a href="mailto:{{EMAIL}}">{{EMAIL}}</a> &middot; <a href="/privacidade">Política de Privacidade</a></p>
+<p><a href="mailto:{{EMAIL}}">{{EMAIL}}</a><a href="/privacidade">Política de Privacidade</a></p>
 </footer>
 </body>
 </html>

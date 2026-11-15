@@ -47,7 +47,8 @@ def test_rascunho_gera_todas_as_paginas_com_aviso_e_noindex(copia):
     assert gerar.main([], raiz=copia) == 0
     saida = copia / "public"
     for nome in ("index.html", "privacidade/index.html", "404.html", "assets/estilo.css",
-                 "assets/logo.svg", "staticwebapp.config.json"):
+                 "assets/logo.svg", "assets/bricolage-grotesque.woff2", "assets/apps/safeel.png",
+                 "assets/apps/softspend.png", "staticwebapp.config.json"):
         assert (saida / nome).is_file(), nome
     inicio = (saida / "index.html").read_text(encoding="utf-8")
     assert 'name="robots" content="noindex"' in inicio
@@ -113,3 +114,16 @@ def test_saida_nao_tem_script_nem_estilo_embutido(copia):
     gerar.main([], raiz=copia)
     for pagina in (copia / "public").rglob("*.html"):
         gerar.validar_html(pagina.name, pagina.read_text(encoding="utf-8"))
+
+
+def test_icone_de_produto_precisa_existir(copia, capsys):
+    config = json.loads((copia / "config.json").read_text(encoding="utf-8"))
+    config["produtos"][0]["icone"] = "../config.json"
+    (copia / "config.json").write_text(json.dumps(config), encoding="utf-8")
+    assert gerar.main([], raiz=copia) == 1
+    assert "modelos/apps/" in capsys.readouterr().err
+
+
+def test_csp_libera_a_fonte_do_proprio_site():
+    csp = json.loads((RAIZ / "modelos" / "staticwebapp.config.json").read_text(encoding="utf-8"))
+    assert "font-src 'self'" in csp["globalHeaders"]["Content-Security-Policy"]

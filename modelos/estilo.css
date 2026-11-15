@@ -1,144 +1,225 @@
-/* Roxo tirado da logo (modelos/logo.svg). */
+/*
+  PurpTech: o roxo vem da logo (modelos/logo.svg, #b56cff para #7b2ff2).
+  O topo roxo-noite com a logo gigante é o único elemento ousado; o resto fica quieto.
+*/
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/assets/bricolage-grotesque.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 :root {
-  --fundo: #f7f5fb;
-  --cartao: #ffffff;
-  --texto: #1c1530;
-  --secundario: #5d5670;
-  --destaque: #6a24d6;
-  --destaque-claro: #efe6fd;
-  --borda: rgba(28, 21, 48, 0.12);
-  --fundo-aviso: #ffebb8;
-  --texto-aviso: #735214;
+  --noite: #1b0b3b;
+  --roxo: #7b2ff2;
+  --lilas: #b56cff;
+  --papel: #fbfaff;
+  --tinta: #1a1426;
+  --nevoa: #635b78;
+  --linha: #e4ddf2;
+  --fundo-aviso: #fff1c7;
+  --texto-aviso: #6b4d0c;
+  --largura: 68rem;
+  --margem: clamp(1.25rem, 5vw, 3rem);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fundo: #120e1c;
-    --cartao: #1c1629;
-    --texto: #f3effa;
-    --secundario: #b3a9c9;
-    --destaque: #c39bff;
-    --destaque-claro: #2a2040;
-    --borda: rgba(255, 255, 255, 0.14);
-    --fundo-aviso: #3b2d0d;
-    --texto-aviso: #e0c27f;
+    --papel: #0d0619;
+    --tinta: #f1ecfb;
+    --nevoa: #ab9fc6;
+    --linha: #2c1c4d;
+    --roxo: #c9a2ff;
+    --fundo-aviso: #3a2c08;
+    --texto-aviso: #f0d58c;
   }
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 1.0625rem;
-  line-height: 1.6;
-  color: var(--texto);
-  background: var(--fundo);
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--tinta);
+  background: var(--papel);
 }
 
-a { color: var(--destaque); }
+a { color: var(--roxo); text-underline-offset: 0.18em; }
+a:focus-visible { outline: 3px solid var(--lilas); outline-offset: 3px; border-radius: 2px; }
+
+/* Faixa roxa: cabeçalho de todas as páginas e abertura da inicial */
+.faixa {
+  position: relative;
+  overflow: hidden;
+  background: var(--noite);
+  color: #fff;
+}
 
 .topo {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  max-width: 56rem;
+  gap: 1.5rem;
+  max-width: var(--largura);
   margin: 0 auto;
-  padding: 1rem 1.25rem;
+  padding: 1.4rem var(--margem);
 }
 
 .marca {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 1.3rem;
+  gap: 0.55rem;
+  color: #fff;
+  font-size: 1.35rem;
   font-weight: 700;
-  color: var(--texto);
+  letter-spacing: -0.02em;
   text-decoration: none;
 }
 
-.topo nav { display: flex; gap: 1.25rem; }
-.topo nav a { color: var(--secundario); text-decoration: none; font-weight: 500; }
-.topo nav a:hover { color: var(--destaque); }
+.topo nav { display: flex; gap: 1.75rem; }
+.topo nav a { color: rgba(255, 255, 255, 0.78); text-decoration: none; font-weight: 500; }
+.topo nav a:hover { color: #fff; text-decoration: underline; }
+
+.abertura {
+  position: relative;
+  z-index: 1;
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: clamp(3.5rem, 10vw, 7.5rem) var(--margem) clamp(4rem, 11vw, 8.5rem);
+}
+
+.abertura h1 {
+  max-width: 11ch;
+  margin: 0;
+  font-size: clamp(2.6rem, 9vw, 6.75rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.abertura p {
+  max-width: 30rem;
+  margin: 1.75rem 0 0;
+  font-size: clamp(1.15rem, 2vw, 1.35rem);
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* A logo gigante, cortada na borda direita */
+.logo-gigante {
+  position: absolute;
+  right: clamp(-14rem, -15vw, -4rem);
+  bottom: clamp(-9rem, -8vw, -3rem);
+  width: clamp(16rem, 48vw, 40rem);
+  height: auto;
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+/* Abertura curta das páginas internas */
+.abertura.interna { padding-block: clamp(2rem, 6vw, 3.5rem) clamp(2.5rem, 7vw, 4rem); }
+.abertura.interna h1 { max-width: none; font-size: clamp(2.25rem, 6vw, 3.75rem); }
 
 .conteudo {
-  max-width: 56rem;
+  max-width: var(--largura);
   margin: 0 auto;
-  padding: 1.5rem 1.25rem 3.5rem;
+  padding: clamp(3rem, 8vw, 5.5rem) var(--margem) clamp(3.5rem, 9vw, 6rem);
 }
 
-.abertura { padding: 2.5rem 0 1.5rem; }
-.abertura h1 { font-size: 2.6rem; line-height: 1.15; margin: 0 0 0.75rem; }
-.abertura .subtitulo { font-size: 1.3rem; color: var(--secundario); margin: 0; max-width: 36rem; }
+.secao + .secao { margin-top: clamp(4rem, 10vw, 7rem); }
 
-h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 1rem; }
-h2 { font-size: 1.45rem; margin: 2.5rem 0 0.8rem; }
-
-.produtos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 1rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
+h2 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
+
+/* Produtos: linhas, não cartões */
+.produtos { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linha); }
 
 .produto {
-  background: var(--cartao);
-  border: 1px solid var(--borda);
-  border-radius: 0.9rem;
-  padding: 1.25rem 1.4rem;
-}
-.produto h3 { margin: 0 0 0.4rem; font-size: 1.2rem; }
-.produto p { margin: 0 0 0.8rem; color: var(--secundario); }
-
-.etiqueta {
-  display: inline-block;
-  background: var(--destaque-claro);
-  color: var(--destaque);
-  font-size: 0.85rem;
-  font-weight: 600;
-  border-radius: 999px;
-  padding: 0.15rem 0.7rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem clamp(1.25rem, 4vw, 2.5rem);
+  align-items: start;
+  padding: clamp(1.75rem, 4vw, 2.5rem) 0;
+  border-bottom: 1px solid var(--linha);
 }
 
-.contato {
-  background: var(--cartao);
-  border: 1px solid var(--borda);
-  border-radius: 0.9rem;
-  padding: 1.25rem 1.4rem;
+.produto img {
+  grid-row: span 3;
+  width: clamp(4.5rem, 10vw, 6.5rem);
+  height: auto;
+  border-radius: 22.5%;
+  box-shadow: 0 0 0 1px var(--linha);
 }
-.contato p { margin: 0.3rem 0; }
 
-.texto-legal { max-width: 44rem; }
+.produto h3 {
+  margin: 0;
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.produto p { margin: 0; max-width: 38rem; color: var(--nevoa); }
+.produto .situacao { color: var(--roxo); font-weight: 600; font-size: 1rem; }
+
+/* Ficha da empresa: dados que a Apple confere */
+.ficha {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) 1fr;
+  margin: 0;
+  border-top: 1px solid var(--linha);
+}
+.ficha dt, .ficha dd { margin: 0; padding: 1.1rem 0; border-bottom: 1px solid var(--linha); }
+.ficha dt { color: var(--nevoa); }
+.ficha dd { font-weight: 600; overflow-wrap: anywhere; }
+
+@media (max-width: 34rem) {
+  .ficha { grid-template-columns: 1fr; }
+  .ficha dt { padding-bottom: 0; border-bottom: 0; }
+  .ficha dd { padding-top: 0.15rem; }
+  .topo nav { gap: 1rem; }
+  .abertura { padding-bottom: 10rem; }
+  .logo-gigante { width: 12rem; right: -2.5rem; bottom: -3rem; }
+}
+
+/* Texto legal */
+.texto-legal { max-width: 42rem; }
+.texto-legal h2 { font-size: 1.5rem; margin: 2.75rem 0 0.6rem; }
+.texto-legal p, .texto-legal li { color: var(--tinta); }
 
 .rodape {
-  border-top: 1px solid var(--borda);
-  padding: 1.5rem 1.25rem;
-  text-align: center;
-  font-size: 0.9rem;
-  color: var(--secundario);
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 2rem var(--margem) 3rem;
+  border-top: 1px solid var(--linha);
+  font-size: 0.95rem;
+  color: var(--nevoa);
 }
-.rodape p { margin: 0.25rem 0; }
+.rodape p { margin: 0.2rem 0; }
+.rodape a + a { margin-left: 1.5rem; }
 
 .aviso-rascunho {
+  margin: 0 0 3rem;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid #e0a90f;
   background: var(--fundo-aviso);
   color: var(--texto-aviso);
-  border-radius: 0.5rem;
-  padding: 0.9rem 1.1rem;
   font-weight: 600;
 }
 
 .lacuna {
   background: var(--fundo-aviso);
   color: var(--texto-aviso);
-  border-radius: 0.3rem;
   padding: 0 0.3rem;
-}
-
-@media (max-width: 30rem) {
-  .abertura h1 { font-size: 2rem; }
-  .topo nav { gap: 0.9rem; }
+  border-radius: 3px;
 }

@@ -11,13 +11,15 @@
       "nome": "SoftSpend",
       "descricao": "Controle de gastos para quem viaja a trabalho com diária: mostra quanto ainda dá para gastar hoje e guarda os comprovantes até a prestação de contas.",
       "situacao": "Em breve na App Store",
-      "url": ""
+      "url": "",
+      "icone": "softspend.png"
     },
     {
       "nome": "Safeel",
       "descricao": "A conversa oficial e protegida entre profissionais e seus clientes: o profissional convida cada cliente por um link e conversa com todos numa lista só.",
       "situacao": "Em breve na App Store",
-      "url": ""
+      "url": "",
+      "icone": "safeel.png"
     }
   ]
 }

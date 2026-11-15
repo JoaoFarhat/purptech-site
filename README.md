@@ -20,9 +20,10 @@ Para ver no navegador: `python -m http.server 8000 --directory public` e abrir h
 | O quê | Onde |
 | --- | --- |
 | Razão social, CNPJ, endereço, e-mail, descrição | `config.json` |
-| Produtos (nome, descrição, situação, link) | `config.json`, lista `produtos` |
+| Produtos (nome, descrição, situação, link, ícone) | `config.json`, lista `produtos`; os ícones (PNG 240 × 240) ficam em `modelos/apps/` |
 | Política de Privacidade | `conteudo/privacidade.md` (`{{RAZAO_SOCIAL}}`, `{{CNPJ}}`, `{{ENDERECO}}`, `{{EMAIL}}`, `{{DOMINIO}}` vêm do `config.json`) |
 | Cores e layout | `modelos/estilo.css`, `modelos/pagina.html` |
+| Fonte (Bricolage Grotesque, licença OFL) | `modelos/fontes/` |
 
 Tudo que ainda falta decidir está escrito como `[PREENCHER: ...]`. O gerador confere os dígitos do CNPJ e recusa link de produto sem `https://`.
 

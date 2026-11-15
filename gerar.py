@@ -83,6 +83,9 @@ def carregar_config(raiz: Path) -> tuple[dict, str]:
         url = p.get("url", "")
         if url and not url.startswith("https://"):
             raise ErroGeracao(f"{caminho}:{linha_de(bruto, url)}: url do produto precisa começar com https://")
+        icone = p.get("icone", "")
+        if icone and (not re.fullmatch(r"[a-z0-9-]+\.png", icone) or not (raiz / "modelos" / "apps" / icone).is_file()):
+            raise ErroGeracao(f"{caminho}:{linha_de(bruto, icone)}: ícone '{icone}' não está em modelos/apps/")
     return config, bruto
 
 
@@ -112,31 +115,54 @@ def texto_html(valor: str) -> str:
     return LACUNA.sub(lambda m: f'<span class="lacuna">{m.group(0)}</span>', html.escape(valor))
 
 
+def juntar_nomes(nomes: list[str]) -> str:
+    return nomes[0] if len(nomes) == 1 else ", ".join(nomes[:-1]) + " e " + nomes[-1]
+
+
+def abertura_inicio(config: dict) -> str:
+    nomes = juntar_nomes([f"do {texto_html(p['nome'])}" for p in config["produtos"]])
+    return (
+        '<section class="abertura">\n'
+        f"<h1>{texto_html(config['descricao'])}</h1>\n"
+        f"<p>A {texto_html(config['marca'])} é a empresa por trás {nomes}.</p>\n"
+        "</section>\n"
+        '<img class="logo-gigante" src="/assets/logo.svg" alt="" width="640" height="640">\n'
+    )
+
+
+def abertura_interna(titulo: str) -> str:
+    return f'<section class="abertura interna">\n<h1>{html.escape(titulo)}</h1>\n</section>\n'
+
+
 def corpo_inicio(config: dict) -> str:
     itens = []
     for p in config["produtos"]:
+        icone = ""
+        if p.get("icone"):
+            icone = f'<img src="/assets/apps/{p["icone"]}" alt="Ícone do {html.escape(p["nome"], quote=True)}" width="104" height="104">'
         link = ""
         if p.get("url"):
             link = f'<p><a href="{html.escape(p["url"], quote=True)}">Conhecer o {html.escape(p["nome"])}</a></p>'
-        situacao = f'<span class="etiqueta">{texto_html(p["situacao"])}</span>' if p.get("situacao") else ""
+        situacao = f'<p class="situacao">{texto_html(p["situacao"])}</p>' if p.get("situacao") else ""
         itens.append(
-            f'<li class="produto"><h3>{texto_html(p["nome"])}</h3>'
-            f'<p>{texto_html(p["descricao"])}</p>{link}{situacao}</li>'
+            f'<li class="produto">{icone}<h3>{texto_html(p["nome"])}</h3>'
+            f'<p>{texto_html(p["descricao"])}</p>{situacao}{link}</li>'
         )
     email = html.escape(config["email"], quote=True)
     return (
-        '<section class="abertura">\n'
-        f"<h1>{texto_html(config['marca'])}</h1>\n"
-        f'<p class="subtitulo">{texto_html(config["descricao"])}</p>\n'
+        '<section class="secao" id="produtos" aria-labelledby="titulo-produtos">\n'
+        '<h2 id="titulo-produtos">Produtos</h2>\n'
+        '<ul class="produtos">\n' + "\n".join(itens) + "\n</ul>\n"
         "</section>\n"
-        '<h2 id="produtos">Produtos</h2>\n'
-        f'<ul class="produtos">\n' + "\n".join(itens) + "\n</ul>\n"
-        '<h2 id="contato">Contato</h2>\n'
-        '<div class="contato">\n'
-        f'<p>E-mail: <a href="mailto:{email}">{texto_html(config["email"])}</a></p>\n'
-        f"<p>{texto_html(config['razaoSocial'])} &middot; CNPJ {texto_html(config['cnpj'])}</p>\n"
-        f"<p>{texto_html(config['endereco'])}</p>\n"
-        "</div>\n"
+        '<section class="secao" id="empresa" aria-labelledby="titulo-empresa">\n'
+        '<h2 id="titulo-empresa">A empresa</h2>\n'
+        '<dl class="ficha">\n'
+        f"<dt>Razão social</dt><dd>{texto_html(config['razaoSocial'])}</dd>\n"
+        f"<dt>CNPJ</dt><dd>{texto_html(config['cnpj'])}</dd>\n"
+        f"<dt>Endereço</dt><dd>{texto_html(config['endereco'])}</dd>\n"
+        f'<dt>Contato</dt><dd><a href="mailto:{email}">{texto_html(config["email"])}</a></dd>\n'
+        "</dl>\n"
+        "</section>\n"
     )
 
 
@@ -150,14 +176,17 @@ def corpo_privacidade(config: dict, texto: str) -> str:
     }
     # Escapa os valores do config para o Markdown não interpretá-los como HTML.
     texto = re.sub(r"\{\{(\w+)\}\}", lambda m: html.escape(trocas.get(m.group(1), m.group(0))), texto)
+    # O título (# ...) vai para a faixa roxa; o corpo começa depois dele.
+    texto = re.sub(r"\A\s*#\s+.+\n", "", texto)
     corpo = markdown.markdown(texto)
     corpo = LACUNA.sub(lambda m: f'<span class="lacuna">{m.group(0)}</span>', corpo)
     return f'<article class="texto-legal">\n{corpo}\n</article>\n'
 
 
-def montar(modelo: str, config: dict, titulo: str, corpo: str, rascunho: bool) -> str:
+def montar(modelo: str, config: dict, titulo: str, abertura: str, corpo: str, rascunho: bool) -> str:
     valores = {
         "TITULO": html.escape(titulo),
+        "ABERTURA": abertura,
         "DESCRICAO": html.escape(LACUNA.sub("", config["descricao"]).strip(), quote=True),
         "EXTRA_HEAD": META_NOINDEX if rascunho else "",
         "MARCA": texto_html(config["marca"]),
@@ -190,11 +219,20 @@ def gerar(raiz: Path, producao: bool) -> Path:
     modelo = (modelos / "pagina.html").read_text(encoding="utf-8")
     marca = config["marca"]
     paginas = {
-        "index.html": (f"{marca}: {LACUNA.sub('', config['descricao']).strip()}", corpo_inicio(config)),
-        "privacidade/index.html": (f"Política de Privacidade | {marca}", corpo_privacidade(config, privacidade)),
+        "index.html": (
+            f"{marca}: {LACUNA.sub('', config['descricao']).strip()}",
+            abertura_inicio(config),
+            corpo_inicio(config),
+        ),
+        "privacidade/index.html": (
+            f"Política de Privacidade | {marca}",
+            abertura_interna("Política de Privacidade"),
+            corpo_privacidade(config, privacidade),
+        ),
         "404.html": (
             f"Página não encontrada | {marca}",
-            '<h1>Página não encontrada</h1>\n<p>Este endereço não existe. <a href="/">Voltar ao início</a>.</p>\n',
+            abertura_interna("Página não encontrada"),
+            '<p>Este endereço não existe no site. <a href="/">Ir para o início</a>.</p>\n',
         ),
     }
 
@@ -202,14 +240,16 @@ def gerar(raiz: Path, producao: bool) -> Path:
     if saida.exists():
         shutil.rmtree(saida)
     (saida / "assets").mkdir(parents=True)
-    for nome, (titulo, corpo) in paginas.items():
-        conteudo = montar(modelo, config, titulo, corpo, rascunho)
+    for nome, (titulo, abertura, corpo) in paginas.items():
+        conteudo = montar(modelo, config, titulo, abertura, corpo, rascunho)
         validar_html(nome, conteudo)
         destino = saida / nome
         destino.parent.mkdir(parents=True, exist_ok=True)
         destino.write_text(conteudo, encoding="utf-8")
     shutil.copy(modelos / "estilo.css", saida / "assets" / "estilo.css")
     shutil.copy(modelos / "logo.svg", saida / "assets" / "logo.svg")
+    shutil.copy(modelos / "fontes" / "bricolage-grotesque.woff2", saida / "assets" / "bricolage-grotesque.woff2")
+    shutil.copytree(modelos / "apps", saida / "assets" / "apps")
     shutil.copy(modelos / "staticwebapp.config.json", saida / "staticwebapp.config.json")
     return saida
 

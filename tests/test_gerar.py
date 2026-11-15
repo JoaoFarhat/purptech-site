@@ -98,7 +98,7 @@ def test_texto_do_config_e_escapado(copia):
     editar_config(copia, descricao='<script>alert(1)</script> & "aspas"')
     assert gerar.main([], raiz=copia) == 0
     inicio = (copia / "public" / "index.html").read_text(encoding="utf-8")
-    assert "<script" not in inicio
+    assert "<script>" not in inicio
     assert "&lt;script&gt;" in inicio
 
 
@@ -183,3 +183,42 @@ def test_movimento_respeita_quem_pede_menos_movimento():
         bloco = trecho.split("\n}\n", 1)[0]
         for proibido in ("revela", "flutua", "pulsa", "brilho", "celular-sobe", "translate:", "rotate:"):
             assert proibido not in bloco, proibido
+
+
+def test_arquivos_para_buscadores_e_icones(copia):
+    shutil.copytree(RAIZ / "modelos" / "imagens", copia / "modelos" / "imagens", dirs_exist_ok=True)
+    gerar.main([], raiz=copia)
+    saida = copia / "public"
+    for nome in ("favicon.ico", "assets/apple-touch-icon.png", "assets/icone-192.png", "assets/icone-512.png",
+                 "assets/compartilhar.png", "site.webmanifest", "sitemap.xml", "robots.txt"):
+        assert (saida / nome).is_file(), nome
+    mapa = (saida / "sitemap.xml").read_text(encoding="utf-8")
+    assert "<loc>https://purptech.com.br/</loc>" in mapa and "<loc>https://purptech.com.br/privacidade</loc>" in mapa
+    assert "Sitemap: https://purptech.com.br/sitemap.xml" in (saida / "robots.txt").read_text(encoding="utf-8")
+    assert json.loads((saida / "site.webmanifest").read_text(encoding="utf-8"))["icons"][1]["sizes"] == "512x512"
+
+
+def test_dados_estruturados_da_empresa_so_na_inicial(copia):
+    gerar.main([], raiz=copia)
+    inicio = (copia / "public" / "index.html").read_text(encoding="utf-8")
+    bloco = inicio.split('<script type="application/ld+json">')[1].split("</script>")[0]
+    org = json.loads(bloco)
+    assert org["legalName"] == "PURPTECH INOVA SIMPLES (I.S.)"
+    assert org["taxID"] == "69.904.033/0001-62"
+    assert org["address"]["addressLocality"] == "São Paulo" and org["address"]["addressRegion"] == "SP"
+    assert 'property="og:image" content="https://purptech.com.br/assets/compartilhar.png"' in inicio
+    privacidade = (copia / "public" / "privacidade" / "index.html").read_text(encoding="utf-8")
+    assert "ld+json" not in privacidade
+
+
+def test_script_executavel_continua_proibido():
+    with pytest.raises(gerar.ErroGeracao):
+        gerar.validar_html("x.html", '<script type="application/ld+json">{}</script><script>alert(1)</script>')
+
+
+def test_compromissos_e_rodape(copia):
+    gerar.main([], raiz=copia)
+    inicio = (copia / "public" / "index.html").read_text(encoding="utf-8")
+    assert '<h2 id="titulo-compromissos">O que vale nos nossos apps</h2>' in inicio
+    assert inicio.count("<li><h3>") == 4
+    assert "© 20" in inicio and 'href="mailto:privacidade@purptech.com.br"' in inicio

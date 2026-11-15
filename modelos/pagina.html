@@ -7,25 +7,52 @@
 <meta name="description" content="{{DESCRICAO}}">
 <meta name="theme-color" content="#1b0b3b">
 {{EXTRA_HEAD}}{{META_SOCIAL}}<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/estilo.css">
-</head>
+{{DADOS_ESTRUTURADOS}}</head>
 <body class="{{CLASSE}}">
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<div class="faixa">
-<header class="topo">
+<header class="cabecalho">
+<div class="topo">
 <a class="marca" href="/"><img src="/assets/logo.svg" alt="" width="34" height="34"><span>{{MARCA}}</span></a>
 <nav aria-label="Seções"><a href="/#produtos">Aplicativos</a><a href="/#contato">Contato</a><a href="/#empresa">Empresa</a></nav>
+</div>
 </header>
+<div class="faixa">
 {{ABERTURA}}
 </div>
 <main class="conteudo" id="conteudo" tabindex="-1">
 {{AVISO}}{{CORPO}}
 </main>
 <footer class="rodape">
-<p><strong>{{RAZAO_SOCIAL}}</strong>, CNPJ {{CNPJ}}</p>
+<div class="rodape-grade">
+<div class="rodape-empresa">
+<a class="marca" href="/"><img src="/assets/logo.svg" alt="" width="30" height="30"><span>{{MARCA}}</span></a>
+<p><strong>{{RAZAO_SOCIAL}}</strong></p>
+<p>CNPJ {{CNPJ}}</p>
 <p>{{ENDERECO}}</p>
-<p><a href="mailto:{{EMAIL}}">{{EMAIL}}</a><a href="/privacidade">Política de Privacidade</a></p>
+</div>
+<nav class="rodape-links" aria-label="Rodapé">
+<h2>Site</h2>
+<ul>
+<li><a href="/#produtos">Aplicativos</a></li>
+<li><a href="/#contato">Contato</a></li>
+<li><a href="/#empresa">Empresa</a></li>
+<li><a href="/privacidade">Política de Privacidade</a></li>
+</ul>
+</nav>
+<div class="rodape-links">
+<h2>Contato</h2>
+<ul>
+<li><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></li>
+<li><a href="mailto:{{EMAIL_PRIVACIDADE}}">{{EMAIL_PRIVACIDADE}}</a></li>
+</ul>
+</div>
+</div>
+<p class="rodape-direitos">© {{ANO}} {{RAZAO_SOCIAL}}</p>
 </footer>
 </body>
 </html>

@@ -13,6 +13,7 @@ import json
 import re
 import shutil
 import sys
+from datetime import date
 from pathlib import Path
 
 import markdown
@@ -103,6 +104,9 @@ def carregar_config(raiz: Path) -> tuple[dict, str]:
         destaques = p.get("destaques", [])
         if not isinstance(destaques, list) or not all(isinstance(d, str) and d.strip() for d in destaques):
             raise ErroGeracao(f"{caminho}:{linha_de(bruto, 'destaques')}: 'destaques' precisa ser uma lista de textos")
+    for c in config.get("compromissos", []):
+        if not all(isinstance(c.get(k), str) and c[k].strip() for k in ("titulo", "texto")):
+            raise ErroGeracao(f"{caminho}:{linha_de(bruto, 'compromissos')}: compromisso precisa de 'titulo' e 'texto'")
     return config, bruto
 
 
@@ -203,6 +207,21 @@ def capitulo_produto(raiz: Path, p: dict) -> str:
     )
 
 
+def secao_compromissos(config: dict) -> str:
+    itens = config.get("compromissos", [])
+    if not itens:
+        return ""
+    lista = "".join(
+        f'<li><h3>{texto_html(c["titulo"])}</h3><p>{texto_html(c["texto"])}</p></li>' for c in itens
+    )
+    return (
+        '<section class="envoltorio compromissos" id="compromissos" aria-labelledby="titulo-compromissos">\n'
+        '<h2 id="titulo-compromissos">O que vale nos nossos apps</h2>\n'
+        f'<ul class="lista-compromissos">{lista}</ul>\n'
+        "</section>\n"
+    )
+
+
 def corpo_inicio(raiz: Path, config: dict) -> str:
     email = html.escape(config["email"], quote=True)
     capitulos = "".join(capitulo_produto(raiz, p) for p in config["produtos"])
@@ -211,6 +230,7 @@ def corpo_inicio(raiz: Path, config: dict) -> str:
         '<div class="envoltorio"><h2 id="titulo-produtos" class="titulo-secao">Nossos aplicativos</h2></div>\n'
         f"{capitulos}"
         "</section>\n"
+        f"{secao_compromissos(config)}"
         '<div class="envoltorio secao-empresa">\n'
         '<section class="contato" id="contato" aria-labelledby="titulo-contato">\n'
         '<h2 id="titulo-contato">Fale com a gente</h2>\n'
@@ -263,6 +283,65 @@ def meta_social(config: dict, titulo: str, descricao: str, rota: str | None) -> 
         f'<meta property="og:description" content="{descricao}">\n'
         f'<meta property="og:url" content="{url}">\n'
         '<meta property="og:locale" content="pt_BR">\n'
+        f'<meta property="og:image" content="https://{html.escape(config["dominio"], quote=True)}/assets/compartilhar.png">\n'
+        '<meta property="og:image:width" content="1200">\n'
+        '<meta property="og:image:height" content="630">\n'
+        f'<meta property="og:image:alt" content="{html.escape(config["marca"], quote=True)}: {descricao}">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n'
+    )
+
+
+def dados_estruturados(config: dict) -> str:
+    """Ficha da empresa no formato schema.org, para o Google. É dado, não script: a CSP não o executa."""
+    base = f"https://{config['dominio']}"
+    org = {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": config["marca"],
+        "legalName": config["razaoSocial"],
+        "taxID": config["cnpj"],
+        "url": base + "/",
+        "logo": base + "/assets/icone-512.png",
+        "email": config["email"],
+        "brand": [{"@type": "Brand", "name": p["nome"]} for p in config["produtos"]],
+    }
+    m = re.fullmatch(r"\s*([^/\[\]]+?)\s*/\s*([A-Z]{2})\s*", config["endereco"])
+    if m:
+        org["address"] = {
+            "@type": "PostalAddress",
+            "addressLocality": m.group(1),
+            "addressRegion": m.group(2),
+            "addressCountry": "BR",
+        }
+    texto = json.dumps(org, ensure_ascii=False, indent=1).replace("<", "\\u003c")
+    return f'<script type="application/ld+json">\n{texto}\n</script>\n'
+
+
+def manifesto(config: dict) -> str:
+    return json.dumps(
+        {
+            "name": config["marca"],
+            "short_name": config["marca"],
+            "start_url": "/",
+            "display": "browser",
+            "background_color": "#1b0b3b",
+            "theme_color": "#1b0b3b",
+            "icons": [
+                {"src": "/assets/icone-192.png", "sizes": "192x192", "type": "image/png"},
+                {"src": "/assets/icone-512.png", "sizes": "512x512", "type": "image/png"},
+            ],
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
+
+
+def mapa_do_site(config: dict, rotas: list[str]) -> str:
+    urls = "".join(f"  <url><loc>https://{config['dominio']}{rota}</loc></url>\n" for rota in rotas)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{urls}</urlset>\n"
     )
 
 
@@ -273,6 +352,9 @@ def montar(modelo: str, config: dict, pagina: dict, rascunho: bool) -> str:
         "ABERTURA": pagina["abertura"],
         "DESCRICAO": descricao,
         "META_SOCIAL": meta_social(config, pagina["titulo"], descricao, pagina["rota"]),
+        "DADOS_ESTRUTURADOS": dados_estruturados(config) if pagina["rota"] == "/" else "",
+        "ANO": str(date.today().year),
+        "EMAIL_PRIVACIDADE": html.escape(config["emailPrivacidade"], quote=True),
         "EXTRA_HEAD": META_NOINDEX if rascunho else "",
         "MARCA": texto_html(config["marca"]),
         "AVISO": AVISO_RASCUNHO if rascunho else "",
@@ -288,8 +370,11 @@ def montar(modelo: str, config: dict, pagina: dict, rascunho: bool) -> str:
 
 
 def validar_html(nome: str, conteudo: str) -> None:
-    """A CSP do site (modelos/staticwebapp.config.json) bloqueia script e estilo embutidos."""
-    if re.search(r"<script|<style|\sstyle=|\son\w+=", conteudo, re.I):
+    """A CSP do site (modelos/staticwebapp.config.json) bloqueia script e estilo embutidos.
+
+    A única exceção é o bloco de dados `application/ld+json`, que o navegador não executa."""
+    sem_dados = re.sub(r'<script type="application/ld\+json">.*?</script>', "", conteudo, flags=re.S)
+    if re.search(r"<script|<style|\sstyle=|\son\w+=", sem_dados, re.I):
         raise ErroGeracao(f"{nome}:1: script ou estilo embutido (a CSP bloqueia)")
 
 
@@ -343,7 +428,16 @@ def gerar(raiz: Path, producao: bool) -> Path:
     shutil.copy(modelos / "logo.svg", saida / "assets" / "logo.svg")
     shutil.copy(modelos / "fontes" / "bricolage-grotesque.woff2", saida / "assets" / "bricolage-grotesque.woff2")
     shutil.copytree(modelos / "apps", saida / "assets" / "apps")
+    for imagem in (modelos / "imagens").iterdir():
+        destino = saida / ("favicon.ico" if imagem.name == "favicon.ico" else f"assets/{imagem.name}")
+        shutil.copy(imagem, destino)
     shutil.copy(modelos / "staticwebapp.config.json", saida / "staticwebapp.config.json")
+    (saida / "site.webmanifest").write_text(manifesto(config), encoding="utf-8")
+    rotas = [p["rota"] for p in paginas.values() if p["rota"]]
+    (saida / "sitemap.xml").write_text(mapa_do_site(config, rotas), encoding="utf-8")
+    (saida / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: https://{config['dominio']}/sitemap.xml\n", encoding="utf-8"
+    )
     return saida
 
 

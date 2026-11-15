@@ -39,5 +39,23 @@
       "icone": "safeel.png",
       "ilustracao": "safeel.html"
     }
+  ],
+  "compromissos": [
+    {
+      "titulo": "Sem anúncios e sem rastreamento",
+      "texto": "Nenhum dos nossos apps mostra propaganda ou segue você por outros apps e sites."
+    },
+    {
+      "titulo": "A conta é sua",
+      "texto": "Você exclui a sua conta quando quiser, dentro do próprio app, sem precisar pedir a ninguém."
+    },
+    {
+      "titulo": "iPhone e iPad",
+      "texto": "Use cada app no iPhone e no iPad, entrando com a mesma conta."
+    },
+    {
+      "titulo": "14 dias para testar",
+      "texto": "Nos dois apps, a assinatura começa com 14 dias grátis e é cobrada pela sua conta Apple."
+    }
   ]
 }

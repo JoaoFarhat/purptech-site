@@ -6,11 +6,12 @@
 <title>{{TITULO}}</title>
 <meta name="description" content="{{DESCRICAO}}">
 <meta name="theme-color" content="#1b0b3b">
-{{EXTRA_HEAD}}<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+{{EXTRA_HEAD}}{{META_SOCIAL}}<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/estilo.css">
 </head>
 <body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <div class="faixa">
 <header class="topo">
 <a class="marca" href="/"><img src="/assets/logo.svg" alt="" width="34" height="34"><span>{{MARCA}}</span></a>
@@ -18,7 +19,7 @@
 </header>
 {{ABERTURA}}
 </div>
-<main class="conteudo">
+<main class="conteudo" id="conteudo" tabindex="-1">
 {{AVISO}}{{CORPO}}
 </main>
 <footer class="rodape">

@@ -22,8 +22,8 @@ Se você mandar um e-mail para {{EMAIL}}, usamos seu nome, seu endereço de e-ma
 
 Cada aplicativo tem a própria política de privacidade, que vale para os dados tratados dentro dele:
 
-- SoftSpend: <https://softspend.com.br/privacidade>
-- Safeel: <https://safeel.com.br/privacidade>
+- [Política de Privacidade do SoftSpend](https://softspend.com.br/privacidade)
+- [Política de Privacidade do Safeel](https://safeel.com.br/privacidade)
 
 ## Seus direitos
 

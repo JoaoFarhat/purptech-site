@@ -127,3 +127,21 @@ def test_icone_de_produto_precisa_existir(copia, capsys):
 def test_csp_libera_a_fonte_do_proprio_site():
     csp = json.loads((RAIZ / "modelos" / "staticwebapp.config.json").read_text(encoding="utf-8"))
     assert "font-src 'self'" in csp["globalHeaders"]["Content-Security-Policy"]
+
+
+def test_paginas_tem_endereco_canonico_e_previa_de_link(copia):
+    gerar.main([], raiz=copia)
+    inicio = (copia / "public" / "index.html").read_text(encoding="utf-8")
+    privacidade = (copia / "public" / "privacidade" / "index.html").read_text(encoding="utf-8")
+    assert '<link rel="canonical" href="https://purptech.com.br/">' in inicio
+    assert 'property="og:title"' in inicio
+    assert '<link rel="canonical" href="https://purptech.com.br/privacidade">' in privacidade
+    assert 'name="description" content="Como a PurpTech trata dados pessoais' in privacidade
+    assert "canonical" not in (copia / "public" / "404.html").read_text(encoding="utf-8")
+
+
+def test_link_para_pular_o_menu(copia):
+    gerar.main([], raiz=copia)
+    inicio = (copia / "public" / "index.html").read_text(encoding="utf-8")
+    assert '<a class="pular" href="#conteudo">' in inicio
+    assert 'id="conteudo"' in inicio

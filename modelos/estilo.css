@@ -49,7 +49,26 @@ body {
 }
 
 a { color: var(--roxo); text-underline-offset: 0.18em; }
-a:focus-visible { outline: 3px solid var(--lilas); outline-offset: 3px; border-radius: 2px; }
+/* Foco: roxo forte no fundo claro, lilás na faixa escura (contraste acima de 3:1 nos dois) */
+:focus-visible { outline: 3px solid var(--roxo); outline-offset: 3px; border-radius: 2px; }
+.faixa :focus-visible { outline-color: var(--lilas); }
+main:focus { outline: none; }
+
+/* Link para pular o menu (WCAG 2.4.1), visível só ao receber foco */
+.pular {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 2;
+  padding: 0.6rem 1rem;
+  background: #fff;
+  color: var(--noite);
+  font-weight: 600;
+}
+.pular:focus { top: 1rem; }
+
+/* Links soltos com área de toque de pelo menos 24px (WCAG 2.5.8) */
+.ficha a, .texto-legal li a { display: inline-block; padding-block: 0.3rem; }
 
 /* Faixa roxa: cabeçalho de todas as páginas e abertura da inicial */
 .faixa {

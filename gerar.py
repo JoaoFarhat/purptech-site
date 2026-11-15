@@ -183,15 +183,33 @@ def corpo_privacidade(config: dict, texto: str) -> str:
     return f'<article class="texto-legal">\n{corpo}\n</article>\n'
 
 
-def montar(modelo: str, config: dict, titulo: str, abertura: str, corpo: str, rascunho: bool) -> str:
+def meta_social(config: dict, titulo: str, descricao: str, rota: str | None) -> str:
+    """Endereço canônico e Open Graph, para a prévia ao compartilhar o link."""
+    if rota is None:
+        return ""
+    url = html.escape(f"https://{config['dominio']}{rota}", quote=True)
+    return (
+        f'<link rel="canonical" href="{url}">\n'
+        '<meta property="og:type" content="website">\n'
+        f'<meta property="og:site_name" content="{html.escape(config["marca"], quote=True)}">\n'
+        f'<meta property="og:title" content="{html.escape(titulo, quote=True)}">\n'
+        f'<meta property="og:description" content="{descricao}">\n'
+        f'<meta property="og:url" content="{url}">\n'
+        '<meta property="og:locale" content="pt_BR">\n'
+    )
+
+
+def montar(modelo: str, config: dict, pagina: dict, rascunho: bool) -> str:
+    descricao = html.escape(LACUNA.sub("", pagina["descricao"]).strip(), quote=True)
     valores = {
-        "TITULO": html.escape(titulo),
-        "ABERTURA": abertura,
-        "DESCRICAO": html.escape(LACUNA.sub("", config["descricao"]).strip(), quote=True),
+        "TITULO": html.escape(pagina["titulo"]),
+        "ABERTURA": pagina["abertura"],
+        "DESCRICAO": descricao,
+        "META_SOCIAL": meta_social(config, pagina["titulo"], descricao, pagina["rota"]),
         "EXTRA_HEAD": META_NOINDEX if rascunho else "",
         "MARCA": texto_html(config["marca"]),
         "AVISO": AVISO_RASCUNHO if rascunho else "",
-        "CORPO": corpo,
+        "CORPO": pagina["corpo"],
         "RAZAO_SOCIAL": texto_html(config["razaoSocial"]),
         "CNPJ": texto_html(config["cnpj"]),
         "ENDERECO": texto_html(config["endereco"]),
@@ -219,29 +237,35 @@ def gerar(raiz: Path, producao: bool) -> Path:
     modelo = (modelos / "pagina.html").read_text(encoding="utf-8")
     marca = config["marca"]
     paginas = {
-        "index.html": (
-            f"{marca}: {LACUNA.sub('', config['descricao']).strip()}",
-            abertura_inicio(config),
-            corpo_inicio(config),
-        ),
-        "privacidade/index.html": (
-            f"Política de Privacidade | {marca}",
-            abertura_interna("Política de Privacidade"),
-            corpo_privacidade(config, privacidade),
-        ),
-        "404.html": (
-            f"Página não encontrada | {marca}",
-            abertura_interna("Página não encontrada"),
-            '<p>Este endereço não existe no site. <a href="/">Ir para o início</a>.</p>\n',
-        ),
+        "index.html": {
+            "rota": "/",
+            "titulo": f"{marca}: {LACUNA.sub('', config['descricao']).strip()}",
+            "descricao": config["descricao"],
+            "abertura": abertura_inicio(config),
+            "corpo": corpo_inicio(config),
+        },
+        "privacidade/index.html": {
+            "rota": "/privacidade",
+            "titulo": f"Política de Privacidade | {marca}",
+            "descricao": f"Como a {marca} trata dados pessoais no site {config['dominio']}.",
+            "abertura": abertura_interna("Política de Privacidade"),
+            "corpo": corpo_privacidade(config, privacidade),
+        },
+        "404.html": {
+            "rota": None,
+            "titulo": f"Página não encontrada | {marca}",
+            "descricao": config["descricao"],
+            "abertura": abertura_interna("Página não encontrada"),
+            "corpo": '<p>Este endereço não existe no site. <a href="/">Ir para o início</a>.</p>\n',
+        },
     }
 
     saida = raiz / "public"
     if saida.exists():
         shutil.rmtree(saida)
     (saida / "assets").mkdir(parents=True)
-    for nome, (titulo, abertura, corpo) in paginas.items():
-        conteudo = montar(modelo, config, titulo, abertura, corpo, rascunho)
+    for nome, pagina in paginas.items():
+        conteudo = montar(modelo, config, pagina, rascunho)
         validar_html(nome, conteudo)
         destino = saida / nome
         destino.parent.mkdir(parents=True, exist_ok=True)

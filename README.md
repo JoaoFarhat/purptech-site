@@ -24,6 +24,8 @@ Para ver no navegador: `python -m http.server 8000 --directory public` e abrir h
 | Política de Privacidade | `conteudo/privacidade.md` (`{{RAZAO_SOCIAL}}`, `{{CNPJ}}`, `{{ENDERECO}}`, `{{EMAIL}}`, `{{EMAIL_PRIVACIDADE}}`, `{{ENCARREGADO}}`, `{{DOMINIO}}` vêm do `config.json`) |
 | Cores e layout | `modelos/estilo.css`, `modelos/pagina.html` |
 | Fonte (Bricolage Grotesque, licença OFL) | `modelos/fontes/` |
+| Seção "Quem faz" | `config.json`, campo `quemFaz` (texto e pessoas) |
+| Versão em inglês (`/en`) | `config.json`, bloco `en`: o que estiver lá substitui o texto em português; o que faltar fica em português. Os rótulos fixos (menu, títulos) ficam em `ROTULOS`, no `gerar.py` |
 | Seção "O que vale nos nossos apps" | `config.json`, lista `compromissos` (só o que vale para todos os apps) |
 | Imagem de compartilhamento e ícones | `modelos/imagens/`, gerados por `python ferramentas/gerar_imagens.py` (precisa do Microsoft Edge) a partir de `ferramentas/imagens/*.html` |
 

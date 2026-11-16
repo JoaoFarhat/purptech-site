@@ -1,6 +1,6 @@
 # Política de Privacidade
 
-Última atualização: [PREENCHER: data em que o texto foi aprovado]
+Última atualização: 15 de novembro de 2026
 
 Esta política explica como a {{RAZAO_SOCIAL}} trata dados pessoais neste site ({{DOMINIO}}). Ela segue a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).
 
@@ -16,7 +16,7 @@ O serviço que hospeda o site (Microsoft Azure) pode registrar dados técnicos d
 
 ## Quando você escreve para nós
 
-Se você mandar um e-mail para {{EMAIL}}, usamos seu nome, seu endereço de e-mail e o que você escrever apenas para responder. Guardamos a conversa por [PREENCHER: prazo, por exemplo 2 anos] e depois apagamos. Não vendemos nem repassamos esses dados.
+Se você mandar um e-mail para {{EMAIL}}, usamos seu nome, seu endereço de e-mail e o que você escrever apenas para responder. Guardamos a conversa por 2 anos e depois apagamos. Não vendemos nem repassamos esses dados.
 
 ## Nossos aplicativos
 

@@ -57,5 +57,63 @@
       "titulo": "14 dias para testar",
       "texto": "Nos dois apps, a assinatura começa com 14 dias grátis e é cobrada pela sua conta Apple."
     }
-  ]
+  ],
+  "quemFaz": {
+    "texto": "A PurpTech é uma empresa de São Paulo, aberta em 2026 para criar e manter os próprios aplicativos para iPhone e iPad. O SoftSpend e o Safeel são os dois primeiros.",
+    "pessoas": [
+      { "nome": "João Victor Farhat Calejon", "papel": "Fundador" }
+    ]
+  },
+  "en": {
+    "descricao": "We build apps for iPhone and iPad.",
+    "produtos": [
+      {
+        "nome": "SoftSpend",
+        "subtitulo": "Keep track of your travel per diem",
+        "descricao": "Snap the receipt, see how much you can still spend today and have your expense report ready.",
+        "destaques": [
+          "AI reads the receipt and fills in the amount, place, date and category. You check it before saving.",
+          "Import your credit card statement and see which purchases are already logged and which are missing.",
+          "Works offline: log expenses on the plane and the app syncs when you are back online."
+        ],
+        "situacao": "Coming soon to the App Store"
+      },
+      {
+        "nome": "Safeel",
+        "subtitulo": "Secure chat with your clients",
+        "descricao": "Talk to your clients on a channel of your own, apart from your personal WhatsApp.",
+        "destaques": [
+          "Invite each client with a link or a code and chat with all of them in one searchable list.",
+          "New message alerts on iPhone and iPad, with the app protected by Face ID.",
+          "Clients join through their professional's invitation and never pay anything."
+        ],
+        "situacao": "Coming soon to the App Store"
+      }
+    ],
+    "compromissos": [
+      {
+        "titulo": "No ads, no tracking",
+        "texto": "None of our apps shows ads or follows you across other apps and websites."
+      },
+      {
+        "titulo": "Your account is yours",
+        "texto": "Delete your account whenever you want, inside the app, without asking anyone."
+      },
+      {
+        "titulo": "iPhone and iPad",
+        "texto": "Use each app on iPhone and iPad, signed in with the same account."
+      },
+      {
+        "titulo": "14 days to try",
+        "texto": "In both apps, the subscription starts with a 14-day free trial, billed through your Apple account."
+      }
+    ],
+    "quemFaz": {
+      "texto": "PurpTech is a company based in São Paulo, Brazil, founded in 2026 to build and run its own iPhone and iPad apps. SoftSpend and Safeel are the first two.",
+      "pessoas": [
+        { "nome": "João Victor Farhat Calejon", "papel": "Founder" }
+      ]
+    },
+    "endereco": "São Paulo, SP, Brazil"
+  }
 }

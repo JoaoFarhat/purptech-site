@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{{LANG}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,11 +14,11 @@
 <link rel="stylesheet" href="/assets/estilo.css">
 {{DADOS_ESTRUTURADOS}}</head>
 <body class="{{CLASSE}}">
-<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<a class="pular" href="#conteudo">{{R_PULAR}}</a>
 <header class="cabecalho">
 <div class="topo">
-<a class="marca" href="/"><img src="/assets/logo.svg" alt="" width="34" height="34"><span>{{MARCA}}</span></a>
-<nav aria-label="Seções"><a href="/#produtos">Aplicativos</a><a href="/#contato">Contato</a><a href="/#empresa">Empresa</a></nav>
+<a class="marca" href="{{INICIO}}"><img src="/assets/logo.svg" alt="" width="34" height="34"><span>{{MARCA}}</span></a>
+<nav aria-label="{{R_SECOES}}"><a href="{{INICIO}}#produtos">{{R_APLICATIVOS}}</a><a href="{{INICIO}}#contato">{{R_CONTATO}}</a><a href="{{INICIO}}#empresa">{{R_EMPRESA}}</a>{{R_OUTRO_IDIOMA}}</nav>
 </div>
 </header>
 <div class="faixa">
@@ -30,22 +30,23 @@
 <footer class="rodape">
 <div class="rodape-grade">
 <div class="rodape-empresa">
-<a class="marca" href="/"><img src="/assets/logo.svg" alt="" width="30" height="30"><span>{{MARCA}}</span></a>
+<a class="marca" href="{{INICIO}}"><img src="/assets/logo.svg" alt="" width="30" height="30"><span>{{MARCA}}</span></a>
 <p><strong>{{RAZAO_SOCIAL}}</strong></p>
 <p>CNPJ {{CNPJ}}</p>
 <p>{{ENDERECO}}</p>
 </div>
-<nav class="rodape-links" aria-label="Rodapé">
-<h2>Site</h2>
+<nav class="rodape-links" aria-label="{{R_RODAPE}}">
+<h2>{{R_SITE}}</h2>
 <ul>
-<li><a href="/#produtos">Aplicativos</a></li>
-<li><a href="/#contato">Contato</a></li>
-<li><a href="/#empresa">Empresa</a></li>
-<li><a href="/privacidade">Política de Privacidade</a></li>
+<li><a href="{{INICIO}}#produtos">{{R_APLICATIVOS}}</a></li>
+<li><a href="{{INICIO}}#contato">{{R_CONTATO}}</a></li>
+<li><a href="{{INICIO}}#empresa">{{R_EMPRESA}}</a></li>
+<li><a href="{{R_POLITICA_URL}}">{{R_POLITICA}}</a></li>
+<li>{{R_OUTRO_IDIOMA}}</li>
 </ul>
 </nav>
 <div class="rodape-links">
-<h2>Contato</h2>
+<h2>{{R_CONTATO}}</h2>
 <ul>
 <li><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></li>
 <li><a href="mailto:{{EMAIL_PRIVACIDADE}}">{{EMAIL_PRIVACIDADE}}</a></li>

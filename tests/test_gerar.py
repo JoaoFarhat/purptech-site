@@ -42,7 +42,15 @@ def test_cnpj_valido():
     assert not gerar.cnpj_valido("123")
 
 
+def com_lacunas(raiz):
+    """Põe uma lacuna no config e outra na política, como num texto ainda em revisão."""
+    editar_config(raiz, endereco="[PREENCHER: sede]")
+    md = raiz / "conteudo" / "privacidade.md"
+    md.write_text(md.read_text(encoding="utf-8").replace("2 anos", "[PREENCHER: prazo]"), encoding="utf-8")
+
+
 def test_rascunho_gera_todas_as_paginas_com_aviso_e_noindex(copia):
+    com_lacunas(copia)
     assert gerar.main([], raiz=copia) == 0
     saida = copia / "public"
     for nome in ("index.html", "privacidade/index.html", "404.html", "assets/estilo.css",
@@ -72,9 +80,10 @@ def test_privacidade_troca_os_campos_do_config(copia):
 
 
 def test_producao_recusa_lacunas_e_lista_todas(copia, capsys):
+    com_lacunas(copia)
     assert gerar.main(["--producao"], raiz=copia) == 1
     erro = capsys.readouterr().err
-    assert "privacidade.md" in erro
+    assert "privacidade.md" in erro and "config.json" in erro
     assert erro.count("lacuna pendente") >= 2
     assert not (copia / "public").exists()
 
@@ -222,3 +231,29 @@ def test_compromissos_e_rodape(copia):
     assert '<h2 id="titulo-compromissos">O que vale nos nossos apps</h2>' in inicio
     assert inicio.count("<li><h3>") == 4
     assert "© 20" in inicio and 'href="mailto:privacidade@purptech.com.br"' in inicio
+
+
+def test_o_site_atual_ja_pode_ser_publicado(copia):
+    assert gerar.main(["--producao"], raiz=copia) == 0
+
+
+def test_versao_em_ingles(copia):
+    gerar.main([], raiz=copia)
+    en = (copia / "public" / "en" / "index.html").read_text(encoding="utf-8")
+    assert '<html lang="en">' in en
+    assert "<h1>We build apps for iPhone and iPad.</h1>" in en
+    assert "Coming soon to the App Store" in en and "Em breve" not in en
+    assert "PURPTECH INOVA SIMPLES (I.S.)" in en and "Legal name" in en
+    assert '<link rel="canonical" href="https://purptech.com.br/en">' in en
+    assert 'hreflang="pt-BR" href="https://purptech.com.br/"' in en
+    inicio = (copia / "public" / "index.html").read_text(encoding="utf-8")
+    assert '<a href="/en" hreflang="en" lang="en">English</a>' in inicio
+    assert "<loc>https://purptech.com.br/en</loc>" in (copia / "public" / "sitemap.xml").read_text(encoding="utf-8")
+
+
+def test_quem_faz(copia):
+    gerar.main([], raiz=copia)
+    inicio = (copia / "public" / "index.html").read_text(encoding="utf-8")
+    assert '<h2 id="titulo-quem-faz">Quem faz</h2>' in inicio
+    assert "<strong>João Victor Farhat Calejon</strong>Fundador" in inicio
+    assert '<span class="monograma" aria-hidden="true">JC</span>' in inicio

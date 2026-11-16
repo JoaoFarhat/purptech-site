@@ -136,8 +136,90 @@ def texto_html(valor: str) -> str:
     return LACUNA.sub(lambda m: f'<span class="lacuna">{m.group(0)}</span>', html.escape(valor))
 
 
-def juntar_nomes(nomes: list[str]) -> str:
-    return nomes[0] if len(nomes) == 1 else ", ".join(nomes[:-1]) + " e " + nomes[-1]
+ROTULOS = {
+    "pt": {
+        "lang": "pt-BR",
+        "og_locale": "pt_BR",
+        "e": "e",
+        "por_tras": "A {marca} é a empresa por trás {nomes}.",
+        "do": "do {nome}",
+        "nossos_apps": "Nossos aplicativos",
+        "conhecer": "Conhecer o {nome}",
+        "ilustracao": "Ilustração da ideia do {nome}, não é uma captura do app.",
+        "compromissos": "O que vale nos nossos apps",
+        "quem_faz": "Quem faz",
+        "fale": "Fale com a gente",
+        "fale_texto": "Para falar com a {marca}, escreva para {email}.",
+        "enviar": "Enviar e-mail",
+        "empresa": "A empresa",
+        "menu_empresa": "Empresa",
+        "razao": "Razão social",
+        "cnpj": "CNPJ",
+        "sede": "Sede",
+        "contato": "Contato",
+        "aplicativos": "Aplicativos",
+        "politica": "Política de Privacidade",
+        "politica_url": "/privacidade",
+        "site": "Site",
+        "inicio": "/",
+        "outro_idioma": '<a href="/en" hreflang="en" lang="en">English</a>',
+        "pular": "Pular para o conteúdo",
+        "secoes": "Seções",
+        "rodape": "Rodapé",
+        "aviso": AVISO_RASCUNHO,
+    },
+    "en": {
+        "lang": "en",
+        "og_locale": "en_US",
+        "e": "and",
+        "por_tras": "{marca} is the company behind {nomes}.",
+        "do": "{nome}",
+        "nossos_apps": "Our apps",
+        "conhecer": "Learn about {nome}",
+        "ilustracao": "Illustration of the idea behind {nome}, not a screenshot of the app.",
+        "compromissos": "What holds for all our apps",
+        "quem_faz": "Who we are",
+        "fale": "Get in touch",
+        "fale_texto": "To reach {marca}, write to {email}.",
+        "enviar": "Send an email",
+        "empresa": "The company",
+        "menu_empresa": "Company",
+        "razao": "Legal name",
+        "cnpj": "CNPJ (Brazilian company registration number)",
+        "sede": "Headquarters",
+        "contato": "Contact",
+        "aplicativos": "Apps",
+        "politica": "Privacy Policy (in Portuguese)",
+        "politica_url": "/privacidade",
+        "site": "Site",
+        "inicio": "/en",
+        "outro_idioma": '<a href="/" hreflang="pt-BR" lang="pt-BR">Português</a>',
+        "pular": "Skip to content",
+        "secoes": "Sections",
+        "rodape": "Footer",
+        "aviso": (
+            '<p class="aviso-rascunho">Draft for review: the parts highlighted '
+            "in yellow still need to be filled in.</p>\n"
+        ),
+    },
+}
+
+
+def no_idioma(config: dict, idioma: str) -> dict:
+    """Devolve o config com os textos do idioma pedido por cima dos em português."""
+    if idioma == "pt":
+        return config
+    traducao = config.get(idioma, {})
+    local = {**config, **{k: v for k, v in traducao.items() if k not in ("produtos", "quemFaz")}}
+    traducoes_produtos = {p["nome"]: p for p in traducao.get("produtos", [])}
+    local["produtos"] = [{**p, **traducoes_produtos.get(p["nome"], {})} for p in config["produtos"]]
+    if "quemFaz" in config:
+        local["quemFaz"] = {**config["quemFaz"], **traducao.get("quemFaz", {})}
+    return local
+
+
+def juntar_nomes(nomes: list[str], e: str = "e") -> str:
+    return nomes[0] if len(nomes) == 1 else ", ".join(nomes[:-1]) + f" {e} " + nomes[-1]
 
 
 def ancora(produto: dict) -> str:
@@ -153,8 +235,8 @@ def icone_img(produto: dict, lado: int, alt: str = "") -> str:
     )
 
 
-def abertura_inicio(config: dict) -> str:
-    nomes = juntar_nomes([f"do {texto_html(p['nome'])}" for p in config["produtos"]])
+def abertura_inicio(config: dict, r: dict) -> str:
+    nomes = juntar_nomes([r["do"].format(nome=texto_html(p["nome"])) for p in config["produtos"]], r["e"])
     atalhos = "".join(
         f'<a class="atalho" href="#{ancora(p)}">{icone_img(p, 36)}<span>{texto_html(p["nome"])}</span></a>'
         for p in config["produtos"]
@@ -162,8 +244,8 @@ def abertura_inicio(config: dict) -> str:
     return (
         '<section class="abertura">\n'
         f"<h1>{texto_html(config['descricao'])}</h1>\n"
-        f"<p>A {texto_html(config['marca'])} é a empresa por trás {nomes}.</p>\n"
-        f'<nav class="atalhos" aria-label="Nossos aplicativos">{atalhos}</nav>\n'
+        f"<p>{r['por_tras'].format(marca=texto_html(config['marca']), nomes=nomes)}</p>\n"
+        f'<nav class="atalhos" aria-label="{r["nossos_apps"]}">{atalhos}</nav>\n'
         "</section>\n"
         '<img class="logo-gigante" src="/assets/logo.svg" alt="" width="640" height="640">\n'
     )
@@ -173,7 +255,7 @@ def abertura_interna(titulo: str) -> str:
     return f'<section class="abertura interna">\n<h1>{html.escape(titulo)}</h1>\n</section>\n'
 
 
-def capitulo_produto(raiz: Path, p: dict) -> str:
+def capitulo_produto(raiz: Path, p: dict, r: dict) -> str:
     """Um app = um capítulo de largura total, com a cor do próprio app."""
     nome = texto_html(p["nome"])
     subtitulo = f'<p class="app-subtitulo">{texto_html(p["subtitulo"])}</p>' if p.get("subtitulo") else ""
@@ -183,13 +265,13 @@ def capitulo_produto(raiz: Path, p: dict) -> str:
     situacao = f'<p class="app-situacao">{texto_html(p["situacao"])}</p>' if p.get("situacao") else ""
     link = ""
     if p.get("url"):
-        link = f'<a class="botao" href="{html.escape(p["url"], quote=True)}">Conhecer o {nome}</a>'
+        link = f'<a class="botao" href="{html.escape(p["url"], quote=True)}">{r["conhecer"].format(nome=nome)}</a>'
     ilustracao = ""
     if p.get("ilustracao"):
         tela = (raiz / "modelos" / "ilustracoes" / p["ilustracao"]).read_text(encoding="utf-8")
         ilustracao = (
             f'<figure class="app-ilustracao">{tela}'
-            f"<figcaption>Ilustração da ideia do {nome}, não é uma captura do app.</figcaption></figure>"
+            f"<figcaption>{r['ilustracao'].format(nome=nome)}</figcaption></figure>"
         )
     tema = html.escape(ancora(p), quote=True)
     return (
@@ -207,7 +289,7 @@ def capitulo_produto(raiz: Path, p: dict) -> str:
     )
 
 
-def secao_compromissos(config: dict) -> str:
+def secao_compromissos(config: dict, r: dict) -> str:
     itens = config.get("compromissos", [])
     if not itens:
         return ""
@@ -216,35 +298,61 @@ def secao_compromissos(config: dict) -> str:
     )
     return (
         '<section class="envoltorio compromissos" id="compromissos" aria-labelledby="titulo-compromissos">\n'
-        '<h2 id="titulo-compromissos">O que vale nos nossos apps</h2>\n'
+        f'<h2 id="titulo-compromissos">{r["compromissos"]}</h2>\n'
         f'<ul class="lista-compromissos">{lista}</ul>\n'
         "</section>\n"
     )
 
 
-def corpo_inicio(raiz: Path, config: dict) -> str:
+def iniciais(nome: str) -> str:
+    partes = [p for p in nome.split() if p[:1].isupper()]
+    return (partes[0][0] + partes[-1][0]) if len(partes) > 1 else nome[:2].upper()
+
+
+def secao_quem_faz(config: dict, r: dict) -> str:
+    quem = config.get("quemFaz")
+    if not quem:
+        return ""
+    pessoas = "".join(
+        f'<li><span class="monograma" aria-hidden="true">{html.escape(iniciais(p["nome"]))}</span>'
+        f'<span class="pessoa"><strong>{texto_html(p["nome"])}</strong>{texto_html(p["papel"])}</span></li>'
+        for p in quem.get("pessoas", [])
+    )
+    return (
+        '<section class="envoltorio quem-faz" id="quem-faz" aria-labelledby="titulo-quem-faz">\n'
+        f'<h2 id="titulo-quem-faz">{r["quem_faz"]}</h2>\n'
+        '<div class="quem-faz-grade">\n'
+        f'<p class="quem-faz-texto">{texto_html(quem["texto"])}</p>\n'
+        f'<ul class="pessoas">{pessoas}</ul>\n'
+        "</div>\n"
+        "</section>\n"
+    )
+
+
+def corpo_inicio(raiz: Path, config: dict, r: dict) -> str:
     email = html.escape(config["email"], quote=True)
-    capitulos = "".join(capitulo_produto(raiz, p) for p in config["produtos"])
+    link_email = f'<a href="mailto:{email}">{texto_html(config["email"])}</a>'
+    capitulos = "".join(capitulo_produto(raiz, p, r) for p in config["produtos"])
     return (
         '<section id="produtos" aria-labelledby="titulo-produtos">\n'
-        '<div class="envoltorio"><h2 id="titulo-produtos" class="titulo-secao">Nossos aplicativos</h2></div>\n'
+        f'<div class="envoltorio"><h2 id="titulo-produtos" class="titulo-secao">{r["nossos_apps"]}</h2></div>\n'
         f"{capitulos}"
         "</section>\n"
-        f"{secao_compromissos(config)}"
+        f"{secao_compromissos(config, r)}"
+        f"{secao_quem_faz(config, r)}"
         '<div class="envoltorio secao-empresa">\n'
         '<section class="contato" id="contato" aria-labelledby="titulo-contato">\n'
-        '<h2 id="titulo-contato">Fale com a gente</h2>\n'
-        f'<p>Para falar com a {texto_html(config["marca"])}, escreva para '
-        f'<a href="mailto:{email}">{texto_html(config["email"])}</a>.</p>\n'
-        f'<a class="botao botao-roxo" href="mailto:{email}">Enviar e-mail</a>\n'
+        f'<h2 id="titulo-contato">{r["fale"]}</h2>\n'
+        f'<p>{r["fale_texto"].format(marca=texto_html(config["marca"]), email=link_email)}</p>\n'
+        f'<a class="botao botao-roxo" href="mailto:{email}">{r["enviar"]}</a>\n'
         "</section>\n"
         '<section class="empresa" id="empresa" aria-labelledby="titulo-empresa">\n'
-        '<h2 id="titulo-empresa">A empresa</h2>\n'
+        f'<h2 id="titulo-empresa">{r["empresa"]}</h2>\n'
         '<dl class="ficha">\n'
-        f"<dt>Razão social</dt><dd>{texto_html(config['razaoSocial'])}</dd>\n"
-        f"<dt>CNPJ</dt><dd>{texto_html(config['cnpj'])}</dd>\n"
-        f"<dt>Sede</dt><dd>{texto_html(config['endereco'])}</dd>\n"
-        f'<dt>Contato</dt><dd><a href="mailto:{email}">{texto_html(config["email"])}</a></dd>\n'
+        f"<dt>{r['razao']}</dt><dd>{texto_html(config['razaoSocial'])}</dd>\n"
+        f"<dt>{r['cnpj']}</dt><dd>{texto_html(config['cnpj'])}</dd>\n"
+        f"<dt>{r['sede']}</dt><dd>{texto_html(config['endereco'])}</dd>\n"
+        f"<dt>{r['contato']}</dt><dd>{link_email}</dd>\n"
         "</dl>\n"
         "</section>\n"
         "</div>\n"
@@ -270,19 +378,28 @@ def corpo_privacidade(config: dict, texto: str) -> str:
     return f'<article class="texto-legal">\n{corpo}\n</article>\n'
 
 
-def meta_social(config: dict, titulo: str, descricao: str, rota: str | None) -> str:
-    """Endereço canônico e Open Graph, para a prévia ao compartilhar o link."""
+def meta_social(config: dict, titulo: str, descricao: str, rota: str | None, r: dict) -> str:
+    """Endereço canônico, versões em outro idioma e Open Graph, para a prévia ao compartilhar o link."""
     if rota is None:
         return ""
-    url = html.escape(f"https://{config['dominio']}{rota}", quote=True)
+    base = f"https://{config['dominio']}"
+    url = html.escape(base + rota, quote=True)
+    idiomas = ""
+    if rota in ("/", "/en"):
+        idiomas = (
+            f'<link rel="alternate" hreflang="pt-BR" href="{base}/">\n'
+            f'<link rel="alternate" hreflang="en" href="{base}/en">\n'
+            f'<link rel="alternate" hreflang="x-default" href="{base}/">\n'
+        )
     return (
         f'<link rel="canonical" href="{url}">\n'
+        f"{idiomas}"
         '<meta property="og:type" content="website">\n'
         f'<meta property="og:site_name" content="{html.escape(config["marca"], quote=True)}">\n'
         f'<meta property="og:title" content="{html.escape(titulo, quote=True)}">\n'
         f'<meta property="og:description" content="{descricao}">\n'
         f'<meta property="og:url" content="{url}">\n'
-        '<meta property="og:locale" content="pt_BR">\n'
+        f'<meta property="og:locale" content="{r["og_locale"]}">\n'
         f'<meta property="og:image" content="https://{html.escape(config["dominio"], quote=True)}/assets/compartilhar.png">\n'
         '<meta property="og:image:width" content="1200">\n'
         '<meta property="og:image:height" content="630">\n'
@@ -346,18 +463,31 @@ def mapa_do_site(config: dict, rotas: list[str]) -> str:
 
 
 def montar(modelo: str, config: dict, pagina: dict, rascunho: bool) -> str:
+    r = ROTULOS[pagina.get("idioma", "pt")]
     descricao = html.escape(LACUNA.sub("", pagina["descricao"]).strip(), quote=True)
     valores = {
+        "LANG": r["lang"],
+        "INICIO": r["inicio"],
+        "R_APLICATIVOS": r["aplicativos"],
+        "R_CONTATO": r["contato"],
+        "R_EMPRESA": r["menu_empresa"],
+        "R_POLITICA": r["politica"],
+        "R_POLITICA_URL": r["politica_url"],
+        "R_SITE": r["site"],
+        "R_OUTRO_IDIOMA": r["outro_idioma"],
+        "R_PULAR": r["pular"],
+        "R_SECOES": r["secoes"],
+        "R_RODAPE": r["rodape"],
         "TITULO": html.escape(pagina["titulo"]),
         "ABERTURA": pagina["abertura"],
         "DESCRICAO": descricao,
-        "META_SOCIAL": meta_social(config, pagina["titulo"], descricao, pagina["rota"]),
+        "META_SOCIAL": meta_social(config, pagina["titulo"], descricao, pagina["rota"], r),
         "DADOS_ESTRUTURADOS": dados_estruturados(config) if pagina["rota"] == "/" else "",
         "ANO": str(date.today().year),
         "EMAIL_PRIVACIDADE": html.escape(config["emailPrivacidade"], quote=True),
         "EXTRA_HEAD": META_NOINDEX if rascunho else "",
         "MARCA": texto_html(config["marca"]),
-        "AVISO": AVISO_RASCUNHO if rascunho else "",
+        "AVISO": r["aviso"] if rascunho else "",
         "CORPO": pagina["corpo"],
         "CLASSE": pagina.get("classe", "interna"),
         "RAZAO_SOCIAL": texto_html(config["razaoSocial"]),
@@ -389,14 +519,24 @@ def gerar(raiz: Path, producao: bool) -> Path:
     modelos = raiz / "modelos"
     modelo = (modelos / "pagina.html").read_text(encoding="utf-8")
     marca = config["marca"]
+    en = no_idioma(config, "en")
     paginas = {
         "index.html": {
             "rota": "/",
             "titulo": f"{marca}: {LACUNA.sub('', config['descricao']).strip()}",
             "descricao": config["descricao"],
-            "abertura": abertura_inicio(config),
+            "abertura": abertura_inicio(config, ROTULOS["pt"]),
             "classe": "inicio",
-            "corpo": corpo_inicio(raiz, config),
+            "corpo": corpo_inicio(raiz, config, ROTULOS["pt"]),
+        },
+        "en/index.html": {
+            "rota": "/en",
+            "idioma": "en",
+            "titulo": f"{marca}: {LACUNA.sub('', en['descricao']).strip()}",
+            "descricao": en["descricao"],
+            "abertura": abertura_inicio(en, ROTULOS["en"]),
+            "classe": "inicio",
+            "corpo": corpo_inicio(raiz, en, ROTULOS["en"]),
         },
         "privacidade/index.html": {
             "rota": "/privacidade",

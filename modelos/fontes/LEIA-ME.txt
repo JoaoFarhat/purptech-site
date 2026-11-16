@@ -1,0 +1,4 @@
+Bricolage Grotesque, recorte latin, peso variável.
+Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage).
+Licença: SIL Open Font License 1.1 (https://openfontlicense.org).
+Baixada do fontsource pelo jsDelivr em 15/11/2026.

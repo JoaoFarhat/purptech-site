@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITULO}}</title>
+<meta name="description" content="{{DESCRICAO}}">
+<meta name="theme-color" content="#1b0b3b">
+{{EXTRA_HEAD}}{{META_SOCIAL}}<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/estilo.css">
+{{DADOS_ESTRUTURADOS}}</head>
+<body class="{{CLASSE}}">
+<a class="pular" href="#conteudo">{{R_PULAR}}</a>
+<header class="cabecalho">
+<div class="topo">
+<a class="marca" href="{{INICIO}}"><img src="/assets/logo.svg" alt="" width="34" height="34"><span>{{MARCA}}</span></a>
+<nav aria-label="{{R_SECOES}}"><a href="{{INICIO}}#produtos">{{R_APLICATIVOS}}</a><a href="{{INICIO}}#contato">{{R_CONTATO}}</a><a href="{{INICIO}}#empresa">{{R_EMPRESA}}</a>{{R_OUTRO_IDIOMA}}</nav>
+</div>
+</header>
+<div class="faixa">
+{{ABERTURA}}
+</div>
+<main class="conteudo" id="conteudo" tabindex="-1">
+{{AVISO}}{{CORPO}}
+</main>
+<footer class="rodape">
+<div class="rodape-grade">
+<div class="rodape-empresa">
+<a class="marca" href="{{INICIO}}"><img src="/assets/logo.svg" alt="" width="30" height="30"><span>{{MARCA}}</span></a>
+<p><strong>{{RAZAO_SOCIAL}}</strong></p>
+<p>CNPJ {{CNPJ}}</p>
+<p>{{ENDERECO}}</p>
+</div>
+<nav class="rodape-links" aria-label="{{R_RODAPE}}">
+<h2>{{R_SITE}}</h2>
+<ul>
+<li><a href="{{INICIO}}#produtos">{{R_APLICATIVOS}}</a></li>
+<li><a href="{{INICIO}}#contato">{{R_CONTATO}}</a></li>
+<li><a href="{{INICIO}}#empresa">{{R_EMPRESA}}</a></li>
+<li><a href="{{R_POLITICA_URL}}">{{R_POLITICA}}</a></li>
+<li>{{R_OUTRO_IDIOMA}}</li>
+</ul>
+</nav>
+<div class="rodape-links">
+<h2>{{R_CONTATO}}</h2>
+<ul>
+<li><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></li>
+<li><a href="mailto:{{EMAIL_PRIVACIDADE}}">{{EMAIL_PRIVACIDADE}}</a></li>
+</ul>
+</div>
+</div>
+<p class="rodape-direitos">© {{ANO}} {{RAZAO_SOCIAL}}</p>
+</footer>
+</body>
+</html>

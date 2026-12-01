@@ -33,9 +33,15 @@ O gerador também escreve `sitemap.xml`, `robots.txt`, `site.webmanifest` e a fi
 
 Tudo que ainda falta decidir está escrito como `[PREENCHER: ...]`. O gerador confere os dígitos do CNPJ e recusa link de produto sem `https://`.
 
-## Publicação (Azure Static Web Apps, plano grátis)
+## Publicação (GitHub Pages)
 
-1. No portal do Azure, crie um **Static Web App** no plano **Free**, com origem **Other** (sem ligar ao GitHub pelo assistente, para ele não criar outro workflow).
-2. Copie o **deployment token** do recurso e salve no repositório como segredo `AZURE_STATIC_WEB_APPS_API_TOKEN` (Settings > Secrets and variables > Actions).
-3. A cada push na `main`, `.github/workflows/site.yml` roda os testes, gera com `--producao` e publica a pasta `public/`. Se ainda houver lacuna, o fluxo falha e nada é publicado. Sem o segredo, o fluxo só testa e gera.
-4. Em **Custom domains**, adicione `purptech.com.br` e `www.purptech.com.br` e crie no DNS os registros que o Azure mostrar. O HTTPS é automático e grátis.
+A cada push na `main`, `.github/workflows/site.yml` roda os testes, gera com `--producao` e publica a pasta `public/` no GitHub Pages (Settings > Pages, origem **GitHub Actions**). Se ainda houver lacuna, o fluxo falha e nada é publicado. Em PR, só testa e gera o rascunho.
+
+Domínio: `purptech.com.br`, configurado em Settings > Pages > Custom domain, com HTTPS obrigatório. DNS no Registro.br:
+
+| Tipo | Nome | Valor |
+| --- | --- | --- |
+| A | (vazio) | 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153 |
+| CNAME | www | joaofarhat.github.io |
+
+O Pages não lê `staticwebapp.config.json` (cabeçalhos de segurança e CSP do Azure); o arquivo fica para o caso de voltar ao Azure Static Web Apps.

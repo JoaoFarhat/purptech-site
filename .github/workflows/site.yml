@@ -1,5 +1,5 @@
-# Publicação do site purptech.com.br no Azure Static Web Apps (plano grátis).
-# Sem o segredo AZURE_STATIC_WEB_APPS_API_TOKEN, o fluxo só testa e gera; não publica.
+# Publicação do site purptech.com.br no GitHub Pages.
+# Em PR só testa e gera o rascunho; na main gera com --producao (recusa lacunas) e publica.
 name: Site
 
 on:
@@ -16,10 +16,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publicar:
+  gerar:
     runs-on: ubuntu-latest
-    env:
-      AZURE_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,12 +26,21 @@ jobs:
       - run: python -m pytest tests
       # No PR basta gerar o rascunho; na main, só publica sem lacunas.
       - run: python gerar.py ${{ github.event_name == 'pull_request' && '' || '--producao' }}
-      - if: env.AZURE_TOKEN != '' && github.event_name != 'pull_request'
-        uses: Azure/static-web-apps-deploy@v1
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
-          action: upload
-          app_location: public
-          api_location: ''
-          skip_app_build: true
-          skip_api_build: true
+          path: public
+
+  publicar:
+    if: github.event_name != 'pull_request'
+    needs: gerar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

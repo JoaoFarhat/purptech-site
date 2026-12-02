@@ -19,7 +19,7 @@
   --linha: #e4ddf2;
   --fundo-aviso: #fff1c7;
   --texto-aviso: #6b4d0c;
-  --largura: 68rem;
+  --largura: 80rem;
   --margem: clamp(1.25rem, 5vw, 3rem);
 }
 
@@ -166,7 +166,7 @@ main:focus { outline: none; }
 .inicio .conteudo { max-width: none; padding: 0; }
 .envoltorio { max-width: var(--largura); margin: 0 auto; padding-inline: var(--margem); }
 .inicio .aviso-rascunho { max-width: calc(var(--largura) - 2 * var(--margem)); margin: 2.5rem auto 0; }
-@media (max-width: 72rem) { .inicio .aviso-rascunho { margin-inline: var(--margem); } }
+@media (max-width: 84rem) { .inicio .aviso-rascunho { margin-inline: var(--margem); } }
 
 h2 {
   margin: 0 0 1.5rem;
